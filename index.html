@@ -1822,7 +1822,7 @@ let db=null;
   const n=Math.floor(parse(TODAY)/864e5);
   const pool=Object.keys(STK);
   const pick=i=>STK[pool[(n+i)%pool.length]];
-  if(LOGO){$("stkHead").src=LOGO;$("stkHead").classList.add("logo");$("stkHead").alt="KukyApp"}else $("stkHead").src=pick(0);$("stkToday").src=pick(3);$("stkTL").src=pick(5);$("stkBL").src=pick(1);$("stkBR").src=pick(6);$("stkTR").src=pick(8);$("stkNotas").src=pick(4);$("stkCards").src=pick(7);$("stkHor").src=pick(2);$("stkJue").src=pick(6);$("stkRes").src=pick(9%pool.length);
+  $("stkHead").src=pick(0);$("stkToday").src=pick(3);$("stkTL").src=pick(5);$("stkBL").src=pick(1);$("stkBR").src=pick(6);$("stkTR").src=pick(8);$("stkNotas").src=pick(4);$("stkCards").src=pick(7);$("stkHor").src=pick(2);$("stkJue").src=pick(6);$("stkRes").src=pick(9%pool.length);
   $("stkTimer").src=STK.gato_teclea||pick(2);
   $("motiv").textContent=FRASES[n%FRASES.length];
 })();
