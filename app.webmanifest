@@ -1,0 +1,21 @@
+{
+  "name": "KukyApp",
+  "short_name": "KukyApp",
+  "description": "Panel de estudio de Camila: calendario, plan de pomodoros, horario, resúmenes, fichas y juegos.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "kukyapp",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "lang": "es",
+  "dir": "ltr",
+  "background_color": "#F8F4E9",
+  "theme_color": "#F8F4E9",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
