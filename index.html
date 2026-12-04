@@ -321,6 +321,9 @@ body.timing .wrap{padding-bottom:120px}
 .daypick label{display:inline-flex;align-items:center;gap:5px;border:1.5px dashed var(--line);border-radius:99px;padding:5px 11px;font:700 .82rem var(--body);cursor:pointer;margin:0}
 .daypick input{accent-color:var(--ink)}
 /* ---------- resúmenes y apuntes ---------- */
+.rframe{width:100%;height:min(80vh,920px);border:1px solid var(--line);border-radius:16px;background:var(--surface);display:block;margin:0 0 10px}
+.rframe:fullscreen{height:100%;border-radius:0;border:0}
+.rfbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 8px}
 .rsearch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .rsearch input{flex:1 1 200px;font:400 .95rem var(--body);padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .rlist{display:grid;gap:10px;margin-bottom:16px}
@@ -1292,11 +1295,15 @@ function rClock(){clearInterval(rInt);rInt=null;
   rInt=setInterval(()=>{rStep++;paintStep()},Number(r.ritmo)||4500);
 }
 function readerHTML(r){
-  const anim=Array.isArray(r.pasos)&&r.pasos.length&&r.escena;
+  const anim=!r.html&&Array.isArray(r.pasos)&&r.pasos.length&&r.escena;
   const tags=[r.tema,...(Array.isArray(r.tags)?r.tags:[])].filter(Boolean);
   let h=`<button class="pill rback" data-rback>← Todos los resúmenes</button>
   <div class="nhead"><div><h2 style="margin:0">${esc(r.titulo||"Resumen")}</h2><p class="small" style="margin:3px 0 0">${esc(r.materia||"")}${r.fuente?" · "+esc(r.fuente):""}</p></div></div>
   ${tags.length?`<div class="rtags" style="${cvars(r.materia)}">${tags.map(t=>`<span class="rtag">${esc(t)}</span>`).join("")}</div>`:""}`;
+  if(r.html){
+    h+=`<div class="rfbar"><span class="small">Tal como te lo hice, completo e interactivo.</span><button class="pill" data-rfull>⛶ Pantalla completa</button></div>
+    <iframe id="rFrame" class="rframe" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="${esc(r.titulo||"Resumen")}"></iframe>`;
+  }
   if(anim){
     const s=r.escena,boxes=Array.isArray(r.boxes)?r.boxes:[],chips=Array.isArray(r.chips)?r.chips:[];
     h+=`<div class="rsum"><div class="rtit">${esc(r.subtitulo||r.titulo||"")}</div><div class="rpanel">
@@ -1311,7 +1318,7 @@ function readerHTML(r){
     <div class="rctl"><button id="rPlayBtn" data-rplay>⏸ Pausar</button><button data-rprev aria-label="Paso anterior">◀</button><button data-rnext aria-label="Paso siguiente">▶</button><span class="pos" id="rPos"></span></div></div>`;
   }
   if(r.resumen)h+=`<div class="rtext">${esc(Array.isArray(r.resumen)?r.resumen.join("\n"):r.resumen)}</div>`;
-  if(!anim&&!r.resumen)h+=`<div class="status">Este apunte todavía no tiene contenido.</div>`;
+  if(!anim&&!r.resumen&&!r.html)h+=`<div class="status">Este apunte todavía no tiene contenido.</div>`;
   h+=`<p class="small"><button class="linkbtn danger" data-rdel="${esc(r.id)}">Eliminar este resumen</button></p>`;
   return h;
 }
@@ -1320,7 +1327,9 @@ function renderRes(){
   if(!rLoaded){box.innerHTML=`<div class="status">${esc(dbErr||"Cargando tus resúmenes…")}</div>`;return}
   if(rOpen){
     const r=resumenes.find(x=>x.id===rOpen);
-    if(r){box.innerHTML=readerHTML(r);paintStep();rClock();return}
+    if(r){box.innerHTML=readerHTML(r);
+      if(r.html){const fr=$("rFrame");if(fr)fr.srcdoc=r.html}
+      paintStep();rClock();return}
     rOpen=null;
   }
   clearInterval(rInt);rInt=null;
@@ -1331,7 +1340,7 @@ function renderRes(){
     .sort((a,b)=>String(a.materia).localeCompare(String(b.materia))||String(a.titulo).localeCompare(String(b.titulo)));
   box.innerHTML=`<div class="rsearch"><input id="rQ" type="search" placeholder="Buscar en todos tus resúmenes…" value="${esc(rQ)}" aria-label="Buscar"></div>
   <div class="filters">${["todas",...mats].map(m=>`<button class="tab" style="flex:0 0 auto" aria-selected="${rMat===m}" data-rmat="${esc(m)}">${m==="todas"?"Todas":esc(m)}</button>`).join("")}</div>
-  ${list.length?`<div class="rlist">${list.map(r=>`<button class="rcard" style="${cvars(r.materia)}" data-ropen="${esc(r.id)}"><span><b>${esc(r.titulo||"Sin título")}</b><span class="rmeta">${esc(r.materia||"")}${r.tema?" · "+esc(r.tema):""}${r.fecha?" · "+esc(r.fecha):""}</span></span><span class="rkind">${Array.isArray(r.pasos)&&r.pasos.length?"animado":"apunte"}</span></button>`).join("")}</div>`
+  ${list.length?`<div class="rlist">${list.map(r=>`<button class="rcard" style="${cvars(r.materia)}" data-ropen="${esc(r.id)}"><span><b>${esc(r.titulo||"Sin título")}</b><span class="rmeta">${esc(r.materia||"")}${r.tema?" · "+esc(r.tema):""}${r.fecha?" · "+esc(r.fecha):""}</span></span><span class="rkind">${r.html?"interactivo":Array.isArray(r.pasos)&&r.pasos.length?"animado":"apunte"}</span></button>`).join("")}</div>`
     :`<div class="status">${resumenes.length?"Nada coincide con esa búsqueda.":"Todavía no hay resúmenes. Súbeme un apunte, una foto o un PDF en el chat y te lo dejo aquí, con su versión animada si el tema es un proceso."}</div>`}
   <details class="tip"><summary style="cursor:pointer;font-weight:700">Agregar un apunte a mano</summary>
     <form id="rForm" style="margin-top:10px">
@@ -1375,6 +1384,7 @@ $("horSeed").addEventListener("click",async e=>{
 $("resBody").addEventListener("click",async e=>{
   const o=e.target.closest("[data-ropen]");if(o){rOpen=o.dataset.ropen;rStep=0;rPlay=true;renderRes();return}
   if(e.target.closest("[data-rback]")){rOpen=null;renderRes();return}
+  if(e.target.closest("[data-rfull]")){const fr=$("rFrame");if(fr){if(document.fullscreenElement)document.exitFullscreen();else if(fr.requestFullscreen)fr.requestFullscreen().catch(()=>{})}return}
   const m=e.target.closest("[data-rmat]");if(m){rMat=m.dataset.rmat;renderRes();return}
   const s=e.target.closest("[data-rstep]");if(s){rStep=Number(s.dataset.rstep);rPlay=false;paintStep();rClock();return}
   if(e.target.closest("[data-rplay]")){rPlay=!rPlay;paintStep();rClock();return}
