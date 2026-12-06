@@ -1,4 +1,4 @@
-const V="kuky-ve124386f";
+const V="kuky-vcb16b45d";
 const CORE=["./","./index.html","./app.webmanifest","./contenido.json","./icon-192.png","./icon-512.png","./icon-maskable.png","./apple-touch-icon.png"];
 self.addEventListener("install",e=>{
   e.waitUntil((async()=>{
