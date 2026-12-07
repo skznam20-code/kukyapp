@@ -527,6 +527,93 @@ body.timing .wrap{padding-bottom:120px}
 .palb{border-radius:14px}
 .palsw i{width:16px;height:16px}
 
+
+/* ---------- pase visual (7/12/2026): solo decoración, sin tocar medidas ni posiciones ---------- */
+/* 1-2. fondo pastel con ondas y destellos en el encabezado */
+.top{position:relative;isolation:isolate}
+.top::before{content:"";position:absolute;inset:-16px -18px -12px;z-index:-1;border-radius:22px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 820 120' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C120 46 198 96 318 80 C438 64 520 30 660 52 C742 65 790 58 820 50 L820 120 L0 120 Z' fill='%23ffffff' fill-opacity='.34'/%3E%3Cpath d='M0 90 C140 70 232 110 360 98 C500 85 562 58 700 74 C772 83 800 79 820 75 L820 120 L0 120 Z' fill='%23ffffff' fill-opacity='.22'/%3E%3Cpath d='M0 106 C160 92 250 120 400 112 C540 104 610 88 740 98 C790 102 806 101 820 99 L820 120 L0 120 Z' fill='%23ffffff' fill-opacity='.15'/%3E%3C/svg%3E") bottom left/180% 88px no-repeat,
+  linear-gradient(135deg,var(--d1s) 0%,var(--surface) 44%,var(--d3s) 76%,var(--d5s) 100%);
+  animation:kkWave 38s ease-in-out infinite alternate}
+@keyframes kkWave{from{background-position:bottom left,0 0}to{background-position:bottom right,0 0}}
+.top::after{content:"";position:absolute;inset:-16px -18px -12px;z-index:-1;border-radius:22px;pointer-events:none;
+  background-repeat:no-repeat;background-size:8px 8px;
+  background-image:radial-gradient(circle,#fff 0 1.7px,transparent 2.6px),radial-gradient(circle,#fff 0 1.2px,transparent 2.1px),
+  radial-gradient(circle,#fff 0 1.5px,transparent 2.4px),radial-gradient(circle,#fff 0 1px,transparent 1.9px),
+  radial-gradient(circle,#fff 0 1.3px,transparent 2.2px),radial-gradient(circle,#fff 0 1.1px,transparent 2px);
+  background-position:13% 26%,33% 70%,55% 17%,72% 58%,87% 31%,45% 88%;
+  animation:kkTwinkle 8.5s ease-in-out infinite}
+@keyframes kkTwinkle{0%,100%{opacity:.2}50%{opacity:.8}}
+h1{position:relative}
+h1::after{content:"✦";position:absolute;right:-17px;top:-7px;font-size:.68rem;font-weight:400;color:var(--d3);pointer-events:none;
+  animation:kkSpark 6.5s ease-in-out infinite}
+@keyframes kkSpark{0%,100%{opacity:.16;transform:scale(.75) rotate(0)}50%{opacity:.9;transform:scale(1.18) rotate(28deg)}}
+:root[data-theme="dark"] .top::before,:root[data-theme="dark"] .top::after{opacity:.62}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .top::before,:root:not([data-theme="light"]) .top::after{opacity:.62}}
+
+/* 3. Kuky se mueve despacio */
+.stk.head{animation:kkSway 9s ease-in-out infinite}
+@keyframes kkSway{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(6deg) translateY(-3px)}}
+.stk.head.logo{animation:kkFloat 9s ease-in-out infinite}
+@keyframes kkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.today .stk{animation:kkSway2 11s ease-in-out infinite}
+@keyframes kkSway2{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(-2.5deg) translateY(-2px)}}
+.nhead .stk{animation:kkSway3 12s ease-in-out infinite}
+@keyframes kkSway3{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(-1deg) translateY(-2px)}}
+.pomo .stk,.foldc .stk{animation:kkBreath 7.5s ease-in-out infinite}
+@keyframes kkBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.corner{animation:kkCorner 15s ease-in-out infinite}
+.corner.tl{--rot:-3deg;animation-delay:0s}
+.corner.tr{--rot:4deg;animation-delay:-3.5s}
+.corner.bl{--rot:-5deg;animation-delay:-7s}
+.corner.br{--rot:5deg;animation-delay:-10.5s}
+@keyframes kkCorner{0%,100%{transform:rotate(var(--rot,0deg)) translateY(0)}50%{transform:rotate(var(--rot,0deg)) translateY(-7px)}}
+
+/* 4. barras de progreso animadas */
+.fbar i,.pmbar i,.pi .pb i,.gbar i,.jbar i,.jdomrow .b i,.timer .bar i,.ld i{position:relative;overflow:hidden;transition:width .65s cubic-bezier(.22,.8,.26,1)}
+.fbar i::after,.pmbar i::after,.pi .pb i::after,.gbar i::after,.jbar i::after,.jdomrow .b i::after,.timer .bar i::after,.ld i::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(100deg,transparent 22%,rgba(255,255,255,.5) 50%,transparent 78%);background-size:240% 100%;
+  animation:kkShine 4.6s ease-in-out infinite}
+@keyframes kkShine{0%{background-position:-70% 0}100%{background-position:170% 0}}
+
+/* 5-6. transiciones y hover delicados */
+.tab,.nb,.btn,.f,.pill,.fbtn,.gobtn,.icobtn,.seg button,.jchip,.jopt,.qopt,.play,.late,.volver,.palb,.gear,.rctl button,.hblk,.jmode,.rcard,.foldc,.step button,.linkbtn,.tchip,.jpar,.jslot,.temarow,.cell,.wd,.card,.timer button,.daypick label{transition:background-color .28s ease,background-image .28s ease,color .28s ease,border-color .28s ease,box-shadow .28s ease,transform .22s ease,opacity .25s ease}
+@media (hover:hover){
+  .tab:hover:not([aria-selected="true"]),.nb:hover,.f:hover:not([aria-pressed="true"]),.pill:hover,.play:hover,.late:hover,.seg button:hover:not([aria-pressed="true"]){border-color:var(--d1);transform:translateY(-1px)}
+  .btn:hover,.gobtn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,0,.16)}
+  .fbtn:hover,.jchip:hover,.qopt:hover:not([disabled]),.jopt:hover,.jpar:hover,.jslot:hover{transform:translateY(-1px)}
+  .rcard:hover,.jmode:hover,.foldc:hover,.gcard:hover,.hblk:hover,.palb:hover,.volver:hover{transform:translateY(-2px)}
+  .cell:hover:not(.out),.wd:hover{border-color:var(--d1);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .card:hover{box-shadow:0 6px 18px rgba(0,0,0,.1)}
+  .icobtn:hover{transform:scale(1.07)}
+  .gear:hover{transform:rotate(45deg)}
+}
+.tab[aria-selected="true"]{box-shadow:0 3px 10px rgba(0,0,0,.16)}
+
+/* 7. color un poco más rico en lo que ya existía */
+.today,.prog,.pomo,.countdown,.gcard,.jhead,.hornow,.jplay,.card,.tip,.rcard,.foldc,.jmode,.editCard,.hrow,.meta,.parts,.jvin{
+  background-image:linear-gradient(165deg,rgba(255,255,255,.52),rgba(255,255,255,0) 64%)}
+:root[data-theme="dark"] .today,:root[data-theme="dark"] .prog,:root[data-theme="dark"] .pomo,:root[data-theme="dark"] .countdown,:root[data-theme="dark"] .gcard,:root[data-theme="dark"] .jhead,:root[data-theme="dark"] .hornow,:root[data-theme="dark"] .jplay,:root[data-theme="dark"] .card,:root[data-theme="dark"] .tip,:root[data-theme="dark"] .rcard,:root[data-theme="dark"] .foldc,:root[data-theme="dark"] .jmode,:root[data-theme="dark"] .editCard,:root[data-theme="dark"] .hrow,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .parts,:root[data-theme="dark"] .jvin{
+  background-image:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,0) 64%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .today,:root:not([data-theme="light"]) .prog,:root:not([data-theme="light"]) .pomo,:root:not([data-theme="light"]) .countdown,:root:not([data-theme="light"]) .gcard,:root:not([data-theme="light"]) .jhead,:root:not([data-theme="light"]) .hornow,:root:not([data-theme="light"]) .jplay,:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) .tip,:root:not([data-theme="light"]) .rcard,:root:not([data-theme="light"]) .foldc,:root:not([data-theme="light"]) .jmode,:root:not([data-theme="light"]) .editCard,:root:not([data-theme="light"]) .hrow,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .parts,:root:not([data-theme="light"]) .jvin{
+  background-image:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,0) 64%)}}
+.pmbar i{background:linear-gradient(90deg,var(--d1),var(--d4) 50%,var(--d3))}
+.fbar i{background:linear-gradient(90deg,var(--cc,var(--d1)),var(--d3))}
+.pi .pb i{background:linear-gradient(90deg,var(--cc),var(--d1))}
+.ld i{box-shadow:inset 0 0 0 99px rgba(255,255,255,.08)}
+.pmstate{background-image:linear-gradient(135deg,var(--d1s),var(--d3s))}
+.jlvl,.cell .hoy,.hrow .tagn{background-image:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0))}
+
+/* respeta prefers-reduced-motion */
+@media (prefers-reduced-motion:reduce){
+  .top::before,.top::after,h1::after,.stk.head,.stk.head.logo,.today .stk,.pomo .stk,.nhead .stk,.corner,.foldc .stk,.fbar i::after,.pmbar i::after,.pi .pb i::after,.gbar i::after,.jbar i::after,.jdomrow .b i::after,.timer .bar i::after,.ld i::after{animation:none!important}
+  .fbar i,.pmbar i,.pi .pb i,.gbar i,.jbar i,.jdomrow .b i,.timer .bar i,.ld i{transition:none!important}
+  .tab,.nb,.btn,.f,.pill,.fbtn,.gobtn,.icobtn,.seg button,.jchip,.jopt,.qopt,.play,.late,.volver,.palb,.gear,.rctl button,.hblk,.jmode,.rcard,.foldc,.step button,.linkbtn,.tchip,.jpar,.jslot,.temarow,.cell,.wd,.card,.timer button,.daypick label{transition:none!important}
+  @media (hover:hover){
+    .tab:hover:not([aria-selected="true"]),.nb:hover,.f:hover:not([aria-pressed="true"]),.pill:hover,.play:hover,.late:hover,.seg button:hover:not([aria-pressed="true"]),.btn:hover,.gobtn:hover,.fbtn:hover,.jchip:hover,.qopt:hover:not([disabled]),.jopt:hover,.jpar:hover,.jslot:hover,.rcard:hover,.jmode:hover,.foldc:hover,.gcard:hover,.hblk:hover,.palb:hover,.volver:hover,.icobtn:hover,.gear:hover{transform:none!important}
+  }
+}
+
 /* ---------- candado ---------- */
 .lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px}
 .lockcard{display:grid;justify-items:center;gap:10px;text-align:center;max-width:300px;width:100%}
