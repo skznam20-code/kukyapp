@@ -1543,6 +1543,21 @@ function rClock(){clearInterval(rInt);rInt=null;
   if(!r||!rPlay||!Array.isArray(r.pasos)||r.pasos.length<2)return;
   rInt=setInterval(()=>{rStep++;paintStep()},Number(r.ritmo)||4500);
 }
+/* un resumen nunca puede ser la app entera: si lo es, el archivo se guardó mal */
+function esLaApp(h){h=String(h||"");return /id="tab-mes"|id="stkHead"|id="rFrame"|<title>\s*KukyApp/i.test(h)}
+let rBlob="";
+function soltarBlob(){if(rBlob){try{URL.revokeObjectURL(rBlob)}catch(_){}rBlob=""}}
+async function repararRes(id){
+  try{if(typeof KDATA==="object"&&KDATA&&KDATA.resumenes&&KDATA.resumenes[id])delete KDATA.resumenes[id]._tocado}catch(_){}
+  let nuevo=null;
+  try{const r=await fetch("contenido.json?v="+Date.now(),{cache:"reload"});if(r.ok){const p=await r.json();nuevo=p&&p.resumenes&&p.resumenes[id]}}catch(_){}
+  try{
+    if(nuevo&&db)await db.collection("resumenes").doc(id).set(nuevo);
+    else if(db)await db.collection("resumenes").doc(id).update({html:""});
+    try{if(typeof KDATA==="object"&&KDATA&&KDATA.resumenes&&KDATA.resumenes[id])delete KDATA.resumenes[id]._tocado}catch(_){}
+  }catch(_){}
+  renderRes();
+}
 function conFuentes(html){
   const el=document.getElementById("fuentes"),css=el?el.textContent:"";
   let h=String(html).replace(/<link\b[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>/gi,"");
@@ -1551,12 +1566,16 @@ function conFuentes(html){
   return /<\/head>/i.test(h)?h.replace(/<\/head>/i,tag+"<\/head>"):tag+h;
 }
 function readerHTML(r){
-  const anim=!r.html&&Array.isArray(r.pasos)&&r.pasos.length&&r.escena;
+  const malo=!!r.html&&esLaApp(r.html),bueno=!!r.html&&!malo;
+  const anim=!bueno&&Array.isArray(r.pasos)&&r.pasos.length&&r.escena;
   const tags=[r.tema,...(Array.isArray(r.tags)?r.tags:[])].filter(Boolean);
   let h=`<button class="volver" data-rback><i>←</i> Volver</button>
   <div class="nhead"><div><h2 style="margin:0">${esc(r.titulo||"Resumen")}</h2><p class="small" style="margin:3px 0 0">${esc(r.materia||"")}${r.fuente?" · "+esc(r.fuente):""}</p></div></div>
   ${tags.length?`<div class="rtags" style="${cvars(r.materia)}">${tags.map(t=>`<span class="rtag">${esc(t)}</span>`).join("")}</div>`:""}`;
-  if(r.html){
+  if(malo){
+    h+=`<div class="status">Este resumen se guardó mal en este aparato: en vez del apunte se copió la app entera. Lo estoy recuperando ahora. Si sigue igual, toca el botón y vuelve a abrirlo con internet.<br><br><button class="pill" data-rfix="${esc(r.id)}">Recuperar este resumen</button></div>`;
+  }
+  if(bueno){
     h+=`<div class="rfbar"><span class="small">Tal como te lo hice, completo e interactivo.</span><button class="pill" data-rfull>⛶ Pantalla completa</button></div>
     <iframe id="rFrame" class="rframe" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="${esc(r.titulo||"Resumen")}"></iframe>`;
   }
@@ -1574,7 +1593,7 @@ function readerHTML(r){
     <div class="rctl"><button id="rPlayBtn" data-rplay>⏸ Pausar</button><button data-rprev aria-label="Paso anterior">◀</button><button data-rnext aria-label="Paso siguiente">▶</button><span class="pos" id="rPos"></span></div></div>`;
   }
   if(r.resumen)h+=`<div class="rtext">${esc(Array.isArray(r.resumen)?r.resumen.join("\n"):r.resumen)}</div>`;
-  if(!anim&&!r.resumen&&!r.html)h+=`<div class="status">Este apunte todavía no tiene contenido.</div>`;
+  if(!anim&&!r.resumen&&!r.html&&!malo)h+=`<div class="status">Este apunte todavía no tiene contenido.</div>`;
   h+=`<p class="small"><button class="linkbtn danger" data-rdel="${esc(r.id)}">Eliminar este resumen</button></p>`;
   return h;
 }
@@ -1584,7 +1603,11 @@ function renderRes(){
   if(rOpen){
     const r=resumenes.find(x=>x.id===rOpen);
     if(r){box.innerHTML=readerHTML(r);
-      if(r.html){const fr=$("rFrame");if(fr)fr.srcdoc=conFuentes(r.html)}
+      soltarBlob();
+      if(r.html&&esLaApp(r.html)){repararRes(r.id)}
+      else if(r.html){const fr=$("rFrame");
+        if(fr){try{rBlob=URL.createObjectURL(new Blob([conFuentes(r.html)],{type:"text/html;charset=utf-8"}));fr.src=rBlob}
+        catch(_){fr.srcdoc=conFuentes(r.html)}}}
       paintStep();rClock();return}
     rOpen=null;
   }
@@ -1652,6 +1675,7 @@ $("resBody").addEventListener("click",async e=>{
   if(e.target.closest("[data-rnext]")){rStep++;rPlay=false;paintStep();rClock();return}
   const d=e.target.closest("[data-rdel]");
   if(d&&db){rOpen=null;renderRes();try{await db.collection("resumenes").doc(d.dataset.rdel).delete()}catch(_){}return}
+  const fx=e.target.closest("[data-rfix]");if(fx){repararRes(fx.dataset.rfix);return}
 });
 let rQT=0;
 $("resBody").addEventListener("input",e=>{if(e.target.id!=="rQ")return;rQ=e.target.value;clearTimeout(rQT);rQT=setTimeout(()=>{const p=document.activeElement===$("rQ");renderRes();if(p)$("rQ")?.focus()},250)});
@@ -2008,6 +2032,10 @@ const LOCALDB={collection(col){return{
 function fundirContenido(paquete){
   if(!paquete||typeof paquete!=="object")return false;
   let cambio=false;
+  /* si un resumen guardado es la app entera, está roto: se borra para que vuelva el bueno */
+  try{const R=KDATA.resumenes;
+    if(R&&typeof esLaApp==="function")for(const id in R){if(R[id]&&R[id].html&&esLaApp(R[id].html)){delete R[id];cambio=true}}
+  }catch(_){}
   for(const col of CONTENIDO){
     const src=paquete[col];if(!src)continue;
     const dst=KDATA[col]||(KDATA[col]={});
