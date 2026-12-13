@@ -1392,7 +1392,7 @@ function metaSemana(){
   return {lun,hechos};
 }
 const avisoHTML=()=>ajustes.aviso?`<span class="small">\u23f0 Te aviso a las ${esc(ajustes.aviso)} \u00b7 <button class="linkbtn" data-avir>cambiar</button></span>`:`<button class="linkbtn" data-avir>\u23f0 Ponme un recordatorio diario</button>`;
-function metaHTML(){
+function meta5HTML(){
   const {lun,hechos}=metaSemana();
   const ini=["L","M","M","J","V"];
   return `<span class="meta5" title="Días de semana en los que estudiaste algo">${ini.map((l,i)=>{const k=addDays(lun,i),ok=((dias[k]||{}).hechos||0)>0;
@@ -1433,7 +1433,7 @@ function renderProgress(){
   const up=events.filter(e=>upcoming(e)&&e.tipo!=="trivia").sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const st=streak();
   el.hidden=!up.length&&!st;
-  el.innerHTML=`<div class="ph"><h2 style="font-size:1.1rem">Tu avance</h2><span class="small">Meta de la semana</span>${metaHTML()}${avisoHTML()}<span class="streak">${st?`<b>${st}</b> ${st===1?"día":"días seguidos"} estudiando`:"Marca un bloque hoy para empezar tu racha"}</span></div>
+  el.innerHTML=`<div class="ph"><h2 style="font-size:1.1rem">Tu avance</h2><span class="small">Meta de la semana</span>${meta5HTML()}${avisoHTML()}<span class="streak">${st?`<b>${st}</b> ${st===1?"día":"días seguidos"} estudiando`:"Marca un bloque hoy para empezar tu racha"}</span></div>
   <div class="pgrid">${up.map(e=>{const ts=topicsOf(e),l=ts.filter(t=>P(e.id,t).aprendido).length,h=ts.filter(t=>P(e.id,t).dificil).length;
     return `<div class="pi" style="${cvars(e.materia)}"><div class="t"><b>${esc(e.materia)}${nivTag(e)}</b><span>${l} de ${ts.length} temas${h?` · ★ ${h}`:""}</span></div><div class="pb"><i style="width:${ts.length?l/ts.length*100:0}%"></i></div></div>`}).join("")}</div>`;
 }
