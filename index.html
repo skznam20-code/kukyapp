@@ -623,6 +623,15 @@ h1::after{content:"✦";position:absolute;right:-17px;top:-7px;font-size:.68rem;
 .lockcard .btn{justify-self:stretch;text-align:center}
 .offbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--warns);color:var(--warn);font:700 .82rem var(--body);text-align:center;padding:7px 12px;padding-bottom:max(7px,env(safe-area-inset-bottom,0px))}
 
+/* ---------- menos texto: el detalle queda plegado ---------- */
+details.mas{margin:5px 0 0}
+details.mas>summary{cursor:pointer;font:700 .8rem var(--body);color:var(--muted);list-style:none;display:inline-block}
+details.mas>summary::-webkit-details-marker{display:none}
+details.mas>summary::before{content:"▸ "}
+details.mas[open]>summary::before{content:"▾ "}
+details.mas p,details.mas ul{font-size:.88rem;color:var(--muted);margin:6px 0 0}
+details.mas ul{padding-left:1.1em}
+details.mas li+li{margin-top:4px}
 </style>
 
 </head>
@@ -660,6 +669,8 @@ h1::after{content:"✦";position:absolute;right:-17px;top:-7px;font-size:.68rem;
     <div id="warnBox"></div><div id="lateBox" style="margin-bottom:14px"></div>
     <div id="planList"></div>
     <div class="tip"><b>Cómo armo tu plan</b>
+      <p style="margin:6px 0 0">Pomodoros de 50 min, cada tema una vez a fondo y después repasos cortos. Nada pasa tu límite del día y los fines de semana son tuyos.</p>
+      <details class="mas"><summary>Ver el detalle</summary>
       <ul>
         <li>Todo va en pomodoros: 50 min de estudio y 10 de descanso. Cada punto es un pomodoro; toca ▶ en un bloque para empezar el temporizador.</li>
         <li>Cada tema se estudia una vez a fondo y vuelve en repasos cortos al día siguiente, a los 3 días y a los 7, si alcanza antes de la evaluación.</li>
@@ -669,24 +680,26 @@ h1::after{content:"✦";position:absolute;right:-17px;top:-7px;font-size:.68rem;
         <li>Ningún día pasa tu límite. Los días con muchas clases tienen menos estudio, la víspera de un examen es liviana para que duermas bien y el día del examen solo hay un repaso corto.</li>
         <li>Lo pesado de memorizar (bacterias, parásitos, virus, hongos, fármacos) y los exámenes marcados como "repaso a fondo" se empiezan antes, para que tengan más repasos espaciados.</li>
         <li>Lo más cercano elige primero. Si un día pasa tu límite, lo marco en rojo para que me pidas reordenar.</li>
+        <li>Los días de semana que no tienen nada te dejo un ratito de 25 min de repaso, para no cortar la racha. Lo puedes apagar en Ajustes.</li>
       </ul>
+      </details>
     </div>
   </section>
 
   <section id="view-notas" hidden>
-    <div class="nhead"><div><h2>Mis notas</h2><p class="small" style="margin:4px 0 0">Primer parcial 35 %, segundo parcial 35 %, final 30 %. Cada uno es 50 % práctica y 50 % teoría. Se aprueba con 51. Si no tienes la práctica y la teoría por separado, pon solo la nota del parcial sobre 100 (por ejemplo, 72) y yo le saco el 35 %. Si tu práctica sale de varias notas, toca «dividir» y pon cuánto vale cada una.</p></div><img class="stk" id="stkNotas" alt=""></div>
+    <div class="nhead"><div><h2>Mis notas</h2><p class="small" style="margin:4px 0 0">Parciales 35 % y 35 %, final 30 %. Se aprueba con 51.</p><details class="mas"><summary>Cómo llenarlas</summary><p>Cada parcial es 50 % práctica y 50 % teoría. Si no las tienes separadas, pon solo la nota sobre 100 y yo le saco el 35 %. Si tu práctica sale de varias notas, toca «dividir» y pon cuánto vale cada una.</p></details></div><img class="stk" id="stkNotas" alt=""></div>
     <div class="addm" id="addM"></div>
     <div class="grades" id="grades"></div>
   </section>
 
   <section id="view-cards" hidden>
-    <div class="nhead"><div><h2>Tarjetas</h2><p class="small" style="margin:4px 0 0">Repaso tipo Anki: cada día te salen solo las que tocan. Toca la tarjeta para ver la respuesta y elige "La sabía" o "Repasar". También puedes hacer un quiz de alternativas con cronómetro.</p></div><img class="stk" id="stkCards" alt=""></div>
+    <div class="nhead"><div><h2>Tarjetas</h2><p class="small" style="margin:4px 0 0">Cada día te salen solo las que tocan.</p></div><img class="stk" id="stkCards" alt=""></div>
     <div class="filters" id="fFilters" role="group" aria-label="Qué mazo ver"></div>
     <div id="fBody"><div class="status">Cargando tus tarjetas…</div></div>
   </section>
 
   <section id="view-horario" hidden>
-    <div class="nhead"><div><h2>Mi horario</h2><p class="small" style="margin:4px 0 0">Tu semana de clases, con color por materia. Arriba ves lo de hoy y qué toca ahora. Cada clase puede valer solo entre dos fechas, así que cuando entres a rotaciones pones el rango y el horario viejo no estorba.</p></div><img class="stk" id="stkHor" alt=""></div>
+    <div class="nhead"><div><h2>Mi horario</h2><p class="small" style="margin:4px 0 0">Tu semana de clases, con color por materia.</p><details class="mas"><summary>Rotaciones</summary><p>Cada clase puede valer solo entre dos fechas: cuando entres a una rotación pon el rango y el horario viejo deja de estorbar.</p></details></div><img class="stk" id="stkHor" alt=""></div>
     <div class="hornow" id="horHoy"></div>
     <div class="calhead"><h2 id="horTitle">Semana</h2><div class="nav"><span class="seg" role="group" aria-label="Qué semana"><button id="hSem" aria-pressed="true">Esta semana</button><button id="hTipo" aria-pressed="false">Semana tipo</button></span><button class="nb" id="hPrev" aria-label="Anterior">←</button><button class="nb" id="hNext" aria-label="Siguiente">→</button></div></div>
     <div class="horweek" id="horWeek"></div>
@@ -714,12 +727,12 @@ h1::after{content:"✦";position:absolute;right:-17px;top:-7px;font-size:.68rem;
   </section>
 
   <section id="view-res" hidden>
-    <div class="nhead"><div><h2>Resúmenes y apuntes</h2><p class="small" style="margin:4px 0 0">Todo lo que te voy resumiendo queda aquí, ordenado por materia y buscable. Los resúmenes animados se explican solos: el diagrama se mueve paso a paso, como los GIF que me mostraste.</p></div><img class="stk" id="stkRes" alt=""></div>
+    <div class="nhead"><div><h2>Resúmenes y apuntes</h2><p class="small" style="margin:4px 0 0">Todo lo que te resumo, por materia y buscable.</p></div><img class="stk" id="stkRes" alt=""></div>
     <div id="resBody"></div>
   </section>
 
   <section id="view-juegos" hidden>
-    <div class="nhead"><div><h2>Modo juego</h2><p class="small" style="margin:4px 0 0">Tus apuntes convertidos en rondas cortas. Cada acierto suma XP, subes de nivel y mantienes la racha. Lo que fallas me dice en qué temas estás más floja.</p></div><img class="stk" id="stkJue" alt=""></div>
+    <div class="nhead"><div><h2>Modo juego</h2><p class="small" style="margin:4px 0 0">Tus apuntes en rondas cortas. Sumas XP y mantienes la racha.</p></div><img class="stk" id="stkJue" alt=""></div>
     <div id="jBody"></div>
   </section>
 
@@ -815,8 +828,14 @@ let EVDATES=new Set(),EXDATES=new Set(),SINESPACIO=[];
 const MEMO=/bacteri|micro|parasit|virus|hongo|helminto|protozo|f[aá]rmac|antibi[oó]t|anatom/i;
 /* plan manual: si me pides algo concreto para hoy, hoy queda solo eso y el resto se reparte */
 const manualHoy=()=>ajustes.manual&&ajustes.manual.fecha===TODAY&&Array.isArray(ajustes.manual.bloques)?ajustes.manual.bloques:null;
+const DOW=k=>parse(k).getDay();
+const esFinde=k=>{const d=DOW(k);return d===0||d===6||/-(12-25|01-01)$/.test(k)};
+const findeLibre=()=>ajustes.finde!==false;
+const haceHabito=()=>ajustes.habito!==false;
+const EVHAB={id:"_habito",titulo:"Repaso del dia",materia:"Repaso",fecha:"9999-12-31",tipo:"tarea"};
 function capFor(k){
   if(k===TODAY&&manualHoy())return 0;
+  if(findeLibre()&&esFinde(k))return 0;
   let c=cap*60;
   const cl=clasesDe(k);
   if(cl.length)c*=cl.length>=4?0.65:cl.length>=2?0.85:1;
@@ -831,7 +850,7 @@ function buildPlan(){
   const fut=events.filter(e=>e.fecha>=TODAY).sort((a,b)=>a.fecha.localeCompare(b.fecha)||String(a.hora||"").localeCompare(String(b.hora||"")));
   EVDATES=new Set(fut.filter(e=>e.tipo!=="tarea").map(e=>e.fecha));
   EXDATES=new Set(fut.filter(e=>["examen","parcial","control"].includes(e.tipo)).map(e=>e.fecha));
-  const fits=(k,m)=>get(k).load+m<=capFor(k)+15;
+  const fits=(k,m)=>!(findeLibre()&&esFinde(k))&&get(k).load+m<=capFor(k)+15;
   for(const e of events.filter(e=>e.fecha<TODAY)) get(e.fecha).blocks.push({kind:"eval",ev:e,min:0,id:"ev-"+e.id});
   /* 1) lo fijo de cada evaluación: día D, víspera y simulacro */
   const study=[];
@@ -839,9 +858,14 @@ function buildPlan(){
     get(e.fecha).blocks.unshift({kind:"eval",ev:e,min:0,id:"ev-"+e.id});
     const span=diff(TODAY,e.fecha);
     const total=(Number(e.horas)||DEF_H[e.tipo]||4)*60;
-    if(e.tipo==="tarea"&&!Number(e.horas)){
+    const conTemas=Array.isArray(e.temas)&&e.temas.length;
+    if(e.tipo==="tarea"&&!Number(e.horas)&&!conTemas){
       if(span>=1)add(addDays(e.fecha,-1),{kind:"task",ev:e,min:0,topics:[]});
       if(span>=3)add(addDays(e.fecha,-3),{kind:"task",ev:e,min:0,topics:[]});
+      continue}
+    if(e.tipo==="tarea"&&conTemas){
+      if(span>=1)add(addDays(e.fecha,-1),{kind:"task",ev:e,min:0,topics:[]});
+      if(span>0)study.push({e,span,total:Number(e.horas)?total:e.temas.length*60});
       continue}
     if(span<=0){const now=new Date();const hhmm=pad(now.getHours())+":"+pad(now.getMinutes());if(!e.hora||e.hora>hhmm)add(e.fecha,{kind:"flash",ev:e,min:15,topics:[]});continue}
     const eve=addDays(e.fecha,-1);
@@ -905,13 +929,23 @@ function buildPlan(){
     if(same){same.min+=b.min;for(const t of b.topics)if(!same.topics.includes(t))same.topics.push(t)}else{b.id=b.kind+"-"+b.ev.id+"-"+k+(b.fixed?"-ok":"");b.day=k;d.blocks.push(b);BLK[b.id]=b}
     d.load+=b.min;
   }
-  const order={eval:0,flash:1,final:2,sim:2,task:3,learn:3,review:4};
+  /* un ratito todos los dias de semana, aunque no toque nada: asi se forma el habito */
+  if(haceHabito())for(let d=0;d<28;d++){
+    const k=addDays(TODAY,d);
+    if(findeLibre()&&esFinde(k))continue;
+    if(EVDATES.has(k)||EXDATES.has(k))continue;
+    if(capFor(k)<25)continue;
+    const dd=days[k];
+    if(dd&&dd.blocks.some(b=>b.kind!=="eval"))continue;
+    add(k,{kind:"habito",ev:EVHAB,min:25,topics:[]});
+  }
+  const order={eval:0,flash:1,final:2,sim:2,task:3,learn:3,review:4,habito:5};
   for(const k in days) days[k].blocks.sort((a,b)=>order[a.kind]-order[b.kind]||a.ev.fecha.localeCompare(b.ev.fecha));
   return days;
 }
 let plan={};
 
-function loadClass(min,k){if(!min)return"l0";const r=min/(k?capFor(k):cap*60);return r>1.08?"l3":r>0.75?"l2":"l1"}
+function loadClass(min,k){if(!min)return"l0";const r=min/((k?capFor(k):cap*60)||cap*60);return r>1.08?"l3":r>0.75?"l2":"l1"}
 function loadColor(min,k){const c=loadClass(min,k);return c==="l3"?"var(--hot)":c==="l2"?"var(--warn)":"var(--ok)"}
 
 function blockHTML(b,day){
@@ -921,7 +955,7 @@ function blockHTML(b,day){
     const past=!upcoming(e);
     return `<div class="blk evalb${e.hecho?" done":""}" style="${cvars(e.materia)}"><span></span><div><b>${esc(TIPO[e.tipo]||"Evaluación")}: ${esc(e.titulo)}</b><p>${esc(e.materia)}${e.hora?" · "+esc(e.hora):""}${e.notas?" · "+esc(e.notas):""}${past?" · ya pasó":""}</p></div>${past?`<label class="chk"><input type="checkbox" data-hecho="${esc(e.id)}" ${e.hecho?"checked":""}>Hecha</label>`:`<span class="min">Día D</span>`}</div>`;
   }
-  const label={learn:"Estudio",review:"Repaso espaciado",final:"Repaso general",flash:"Repaso relámpago",sim:"Simulacro",task:"Tarea"}[b.kind];
+  const label={learn:"Estudio",review:"Repaso espaciado",final:"Repaso general",flash:"Repaso relámpago",sim:"Simulacro",task:"Tarea",habito:"Hábito"}[b.kind];
   let title,detail;
   let tHTML=null;
   if(b.kind==="learn"||b.kind==="review")tHTML=tchips(b.topics);
@@ -931,6 +965,7 @@ function blockHTML(b,day){
   else if(b.kind==="sim"){title="Simulacro de "+e.titulo;detail="Preguntas tipo examen con tiempo, sin apuntes. Lo que falles va directo a tu repaso de mañana."}
   else if(b.kind==="final"&&e.tipo==="presentacion"){title="Ensayo de "+e.titulo;detail=(e.notas?e.notas+". ":"")+"Ensaya tu parte en voz alta 2 veces con las diapositivas y cronómetro. Nada más: descansa y duerme bien."}
   else if(b.kind==="final"){title="Repaso liviano de "+e.titulo;detail="Solo lo que marcaste difícil y tus esquemas, nada nuevo. Termina antes de las 21:00, prepara tus cosas y duerme 7 a 8 horas: dormir bien también es estudiar."}
+  else if(b.kind==="habito"){title="Un ratito de repaso";detail="Tus tarjetas de hoy o una ronda de juegos. 25 minutos y listo: lo que importa es no cortar la racha."}
   else{title="Antes de "+e.titulo;detail="Solo tus falladas y esquemas. Desayuna y llega con tiempo."}
   return `<div class="blk${isDone?" done":""}" style="${cvars(e.materia)}"><input type="checkbox" data-id="${esc(b.id)}" ${isDone?"checked":""} aria-label="Marcar como hecho"><div><span class="chip">${esc(e.materia)}</span><span class="kind">${label}</span><br>${tHTML?`<span class="tchips">${tHTML}</span>`:`<b>${esc(title)}</b>`}<p>${esc(detail)}</p></div><span class="side"><span class="min">${b.kind==="task"?"a tu ritmo":pomoTxt(b.min)}</span>${day===TODAY&&!isDone&&b.kind!=="task"?`<button class="play" data-play="${esc(b.id)}" data-label="${esc(label+": "+title)}" data-min="${b.min}">▶ Empezar</button>`:""}</span></div>`;
 }
@@ -955,7 +990,7 @@ function renderToday(){
   const t=plan[TODAY];
   if(!loaded){$("todayNext").textContent=dbErr||"Cargando tus evaluaciones…";$("countBox").innerHTML="";return}
   const pend=t?t.blocks.filter(b=>b.kind!=="eval"&&!(b.kind==="learn"?b.topics.every(x=>P(b.ev.id,x).aprendido):done[b.id])).reduce((m,b)=>m+b.min,0):0;
-  $("todayNext").textContent=t&&t.load?(pend?`Te quedan ${nPom(pend)} ${nPom(pend)==="1"?"pomodoro":"pomodoros"} hoy (≈ ${fmtMin(withBreaks(pend))} con descansos)`:"¡Terminaste lo de hoy! Descansa y duerme bien")+`${cards.filter(isDue).length?` y ${cards.filter(isDue).length} tarjetas`:""}. Tienes ${events.filter(upcoming).length} ${events.filter(upcoming).length===1?"evaluación":"evaluaciones"} por delante.`:next?"Hoy no tienes bloques asignados.":"Aún no hay evaluaciones. Escríbeme en el chat o agrégalas en Evaluaciones.";
+  $("todayNext").textContent=t&&t.load?(pend?`Te quedan ${nPom(pend)} ${nPom(pend)==="1"?"pomodoro":"pomodoros"} hoy (≈ ${fmtMin(withBreaks(pend))} con descansos)`:"¡Terminaste lo de hoy! Descansa y duerme bien")+`${cards.filter(isDue).length?` y ${cards.filter(isDue).length} tarjetas`:""}. Tienes ${events.filter(upcoming).length} ${events.filter(upcoming).length===1?"evaluación":"evaluaciones"} por delante.`:next?(findeLibre()&&esFinde(TODAY)?"Día libre: hoy toca descansar, mañana seguimos.":"Hoy no tienes bloques asignados."):"Aún no hay evaluaciones. Escríbeme en el chat o agrégalas en Evaluaciones.";
   if(next){const n=diff(TODAY,next.fecha);$("countBox").innerHTML=`<b style="${cvars(next.materia)};color:var(--cc)">${n===0?"Hoy":n}</b><span>${n===0?"":n===1?"día para ":"días para "}${esc(next.titulo)}</span>`}
   else $("countBox").innerHTML="";
 }
@@ -992,6 +1027,32 @@ function renderCal(){
   $("cal").innerHTML=h;
   $("selDay").innerHTML=dayHTML(selected);
 }
+let MOVIDAS=0,moviendo=false;
+/* las entregas que caen sabado o domingo pasan al viernes (o al lunes si el viernes ya paso) */
+async function findeADiaDeSemana(){
+  if(moviendo||!db||!findeLibre())return;
+  const lista=events.filter(e=>e.tipo==="tarea"&&e.fecha>=TODAY&&esFinde(e.fecha));
+  if(!lista.length)return;
+  moviendo=true;
+  for(const e of lista){
+    const d=DOW(e.fecha);
+    let n=addDays(e.fecha,d===0?-2:-1);
+    let g=0;while(esFinde(n)&&g++<7)n=addDays(n,-1);
+    if(n<TODAY){n=addDays(e.fecha,d===0?1:2);g=0;while(esFinde(n)&&g++<7)n=addDays(n,1)}
+    try{await db.collection("eventos").doc(e.id).update({fecha:n,_finde:e.fecha})}catch(_){}
+  }
+  MOVIDAS+=lista.length;moviendo=false;
+}
+async function deshacerFinde(){
+  ajustes={...ajustes,finde:false};saveAjustes();
+  const lista=events.filter(e=>e._finde);
+  for(const e of lista){try{await db.collection("eventos").doc(e.id).update({fecha:e._finde,_finde:""})}catch(_){}}
+  MOVIDAS=0;renderAll();
+}
+function findeHTML(){
+  if(!MOVIDAS)return "";
+  return `<div class="tip"><b>Te dejé los fines de semana libres</b><p style="margin:6px 0 0">Pasé ${MOVIDAS} ${MOVIDAS===1?"entrega":"entregas"} del finde al día de semana más cercano y el plan ya no te pone nada sábado ni domingo. <button class="linkbtn" data-findeundo="1">Prefiero estudiar los findes</button></p></div>`;
+}
 function renderPlan(){
   $("capTxt").textContent=String(cap).replace(".",",")+" h";$("cap").value=cap;
   const keys=Object.keys(plan).filter(k=>k>=TODAY).sort();
@@ -1001,7 +1062,7 @@ function renderPlan(){
   for(let k=TODAY;k<=last;k=addDays(k,1))h+=dayHTML(k);
   $("planList").innerHTML=h;
   const by={};for(const x of SINESPACIO)(by[x.e.titulo]=by[x.e.titulo]||[]).push(x.t);
-  $("warnBox").innerHTML=SINESPACIO.length?`<div class="tip warn"><b>${SINESPACIO.length===1?"Un tema no cabe":SINESPACIO.length+" temas no caben"} sin pasarte de tu límite:</b><ul>${Object.entries(by).map(([t,ts])=>`<li>${esc(t)}: ${esc(ts.join(", "))}</li>`).join("")}</ul>No los metí a la fuerza para que no te sobrecargues. Puedes subir un poco el límite, marcar como aprendido lo que ya sepas, o pedirme que priorice lo más importante.</div>`:"";
+  $("warnBox").innerHTML=findeHTML()+(SINESPACIO.length?`<div class="tip warn"><b>${SINESPACIO.length===1?"Un tema no cabe":SINESPACIO.length+" temas no caben"} sin pasarte de tu límite:</b><ul>${Object.entries(by).map(([t,ts])=>`<li>${esc(t)}: ${esc(ts.join(", "))}</li>`).join("")}</ul>No los metí a la fuerza para que no te sobrecargues. Puedes subir un poco el límite, marcar como aprendido lo que ya sepas, o pedirme que priorice lo más importante.</div>`:"");
 }
 function renderEvals(){
   if(!loaded){$("evList").innerHTML=`<div class="status">${esc(dbErr||"Cargando…")}</div>`;return}
@@ -1023,7 +1084,7 @@ function renderWeek(){
   if(!weekStart)weekStart=mondayOf(selected);
   const end=addDays(weekStart,6),a=parse(weekStart),b=parse(end);
   $("monthTitle").textContent=a.getMonth()===b.getMonth()?`Semana del ${a.getDate()} al ${b.getDate()} de ${MESES[b.getMonth()]}`:`Semana del ${a.getDate()} de ${MESES[a.getMonth()]} al ${b.getDate()} de ${MESES[b.getMonth()]}`;
-  const kindShort={learn:"Estudio",review:"Repaso",final:"Repaso general",flash:"Relámpago",sim:"Simulacro",task:"Tarea"};
+  const kindShort={learn:"Estudio",review:"Repaso",final:"Repaso general",flash:"Relámpago",sim:"Simulacro",task:"Tarea",habito:"Un ratito"};
   let h="";
   for(let i=0;i<7;i++){
     const k=addDays(weekStart,i),d=parse(k),pd=plan[k];
@@ -1289,7 +1350,7 @@ function renderPomo(){
   const el=$("pomoBox");if(!el)return;
   const t=plan[TODAY];
   if(!loaded){el.hidden=true;return}
-  if(!t||!t.load){el.hidden=false;el.innerHTML=`<img class="stk" id="stkPomo" alt=""><div class="pm"><div class="pmtop"><b>0 Pomodoros</b><span class="small">hoy</span></div><div class="pmbar"><i style="width:0%"></i></div><div class="pmstate">Hoy no tienes bloques. Descansa o adelanta lo que más te cueste.</div></div>`;const i0=$("stkPomo");if(i0)i0.src=STK_POMO||($("stkToday")&&$("stkToday").src)||"";el.dataset.h=0;el.dataset.t=0;return}
+  if(!t||!t.load){el.hidden=false;el.innerHTML=`<img class="stk" id="stkPomo" alt=""><div class="pm"><div class="pmtop"><b>0 Pomodoros</b><span class="small">hoy</span></div><div class="pmbar"><i style="width:0%"></i></div><div class="pmstate">${findeLibre()&&esFinde(TODAY)?"Finde libre. Descansa, te lo ganaste.":"Hoy no tienes bloques. Descansa o adelanta lo que más te cueste."}</div></div>`;const i0=$("stkPomo");if(i0)i0.src=STK_POMO||($("stkToday")&&$("stkToday").src)||"";el.dataset.h=0;el.dataset.t=0;return}
   const pend=t.blocks.filter(b=>b.kind!=="eval"&&!(b.kind==="learn"?b.topics.every(x=>P(b.ev.id,x).aprendido):done[b.id])).reduce((m,b)=>m+b.min,0);
   const tot=Math.max(1,pomos(t.load)),hechos=Math.max(0,Math.min(tot,pomos(Math.max(0,t.load-pend))));
   el.hidden=false;
@@ -1343,6 +1404,7 @@ function renderEdit(){
 }
 document.addEventListener("change",e=>{const s=e.target.closest("[data-etema]");if(s&&EDIT){EDIT[s.dataset.etema].tema=s.value}});
 document.addEventListener("click",e=>{
+  if(e.target.closest("[data-findeundo]")){deshacerFinde();return}
   const l=e.target.closest("[data-late]");if(l){ajustes={...ajustes,skip:l.dataset.late==="1"?TODAY:""};saveAjustes();renderAll();return}
   if(e.target.closest("[data-edit]")){openEdit();return}
   if(e.target.closest("[data-auto]")){const a={...ajustes};delete a.manual;ajustes=a;saveAjustes();renderAll();return}
@@ -1468,7 +1530,7 @@ function renderHorario(){
       hoyBox.innerHTML=head+`<p class="small" style="margin:0 0 4px">${sub}</p>`+cl.map((h,i)=>`<div class="hrow${i===curIdx?" now":""}" style="${cvars(h.materia)}"><span class="t">${esc(horasTxt(h))}</span><span><span class="m">${esc(h.materia)}</span>${h.lugar?`<br><span class="lu">${esc(h.lugar)}</span>`:""}</span>${i===curIdx?'<span class="tagn">ahora</span>':i===nextIdx?'<span class="tagn">sigue</span>':""}</div>`).join("");
     }
   }
-  if(!horWk)horWk=mondayOf(TODAY);
+  if(!horWk){const d=DOW(TODAY);horWk=(d===0||d===6)?addDays(mondayOf(TODAY),7):mondayOf(TODAY)}
   const sieteSem=horario.some(h=>Number(h.dia)===0||Number(h.dia)===6);
   const cols=sieteSem?7:5,dias=ORDEN_DIAS.slice(0,cols);
   const wk=$("horWeek");
@@ -1631,7 +1693,7 @@ function renderRes(){
       <label for="rTexto">Apunte<textarea id="rTexto" placeholder="Pega aquí tu resumen"></textarea></label>
       <button class="btn" type="submit">Guardar apunte</button> <span class="small" id="rMsg" role="status"></span>
     </form></details>
-  <div class="tip"><b>Cómo te los cargo</b><p style="margin:6px 0 0">Mándame el apunte, la clase o el PDF por el chat y te lo subo acá yo misma: te armo el resumen corto, el bloque de "lo que más cae" y, si el tema es un proceso (un ciclo, una vía, un mecanismo), la versión animada paso a paso. Solo dime la materia.</p></div>`;
+  <div class="tip"><details class="mas"><summary>Cómo te los cargo</summary><p style="margin:6px 0 0">Mándame el apunte, la clase o el PDF por el chat y te lo subo acá yo misma: te armo el resumen corto, el bloque de "lo que más cae" y, si el tema es un proceso (un ciclo, una vía, un mecanismo), la versión animada paso a paso. Solo dime la materia.</p></details></div>`;
 }
 
 /* ---------- eventos de horario y resúmenes ---------- */
@@ -1729,7 +1791,7 @@ function renderJuegos(){
    <div class="jmodes">${MODOS.map(m=>{const n=jDisponibles(m.k);const off=n===0;
      return `<button class="jmode" style="${tok(m.c)}" data-jmodo="${m.k}" ${off?"disabled":""}><span class="xpw">+${m.xp} XP</span><span class="emo" aria-hidden="true">${m.emo}</span><b>${m.n}</b><p>${esc(m.d)}${off?"<br><i>Todavía no tienes material de este tipo. Mándame un apunte y te lo armo.</i>":n>0?`<br>${n} ${n===1?"disponible":"disponibles"}`:""}</p></button>`}).join("")}</div>
    ${dom.length?`<h2 style="margin:0 0 8px">Dónde estás más floja</h2><div class="jdom">${dom.map(([t,v])=>{const p=Math.round(v.ok/v.tot*100);return `<div class="jdomrow" style="${cvars(t)}"><span>${esc(t)}</span><span class="pc">${p} %</span><div class="b" style="grid-column:1/-1"><i style="width:${p}%"></i></div></div>`}).join("")}</div>`:""}
-   <div class="tip"><b>Cómo te armo los juegos</b><p style="margin:6px 0 0">Mándame por el chat el apunte, la clase o el tema y te dejo cargados los juegos acá: pasos para ordenar, pares para relacionar, frases con huecos, casos clínicos y rondas de burbujas. Solo dime la materia y qué tipo quieres, o déjame elegir el que mejor le quede al tema.</p></div>`;
+   <div class="tip"><details class="mas"><summary>Cómo te armo los juegos</summary><p style="margin:6px 0 0">Mándame por el chat el apunte, la clase o el tema y te dejo cargados los juegos acá: pasos para ordenar, pares para relacionar, frases con huecos, casos clínicos y rondas de burbujas. Solo dime la materia y qué tipo quieres, o déjame elegir el que mejor le quede al tema.</p></details></div>`;
 }
 function jHeadHTML(){
   const xp=Number(jst.xp)||0,lv=NIVEL(xp),en=xp%250;
@@ -1932,11 +1994,14 @@ function renderAjustes(){
   const pal=String(ajustes.paleta||""),tem=String(ajustes.tema||"auto");
   box.innerHTML=`<div class="editCard">
     <h2>Ajustes</h2>
-    <p class="small" style="margin:0">Se guardan en tu cuenta, así que se ven igual en el celu, la tablet y la compu.</p>
+    <p class="small" style="margin:0">Se guardan en este aparato. Para pasarlos a otro, usa Exportar e Importar.</p>
     <p class="setlbl">Estilo de color</p>
     <div class="palgrid">${PALETAS.map(p=>`<button class="palb" aria-pressed="${pal===p.name}" data-pal="${esc(p.name)}"><span class="palsw">${p.sw.map(c=>`<i style="background:${esc(c)}"></i>`).join("")}</span><b>${esc(p.label)}</b></button>`).join("")}</div>
     <p class="setlbl">Claro u oscuro</p>
     <div class="setrow"><span class="seg">${TEMAS.map(([k,l])=>`<button aria-pressed="${tem===k}" data-tema="${k}">${l}</button>`).join("")}</span></div>
+    <p class="setlbl">Cómo estudias</p>
+    <label class="setting" style="margin-bottom:6px"><input type="checkbox" data-finde ${findeLibre()?"checked":""}> Fines de semana libres</label>
+    <label class="setting" style="margin-bottom:10px"><input type="checkbox" data-habito ${haceHabito()?"checked":""}> Un ratito de repaso los días que no toca nada</label>
     <p class="setlbl">Tenerla como app</p>
     <ul>
       <li><b>Android:</b> en Chrome, menú de los tres puntos → <b>«Instalar aplicación»</b>. Queda como una app de verdad y abre sin internet.</li>
@@ -1981,6 +2046,10 @@ document.addEventListener("click",e=>{
     navigator.serviceWorker?.getRegistration().then(r=>r&&r.update()).catch(()=>{});
     return;
   }
+  const fd=e.target.closest("#ajDlg [data-finde]");
+  if(fd){ajustes={...ajustes,finde:fd.checked};saveAjustes();if(fd.checked)findeADiaDeSemana();renderAll();renderAjustes();return}
+  const hb=e.target.closest("#ajDlg [data-habito]");
+  if(hb){ajustes={...ajustes,habito:hb.checked};saveAjustes();renderAll();renderAjustes();return}
   if(e.target.closest("[data-ajclose]")||e.target.id==="ajDlg"){AJ=false;renderAjustes();return}
 });
 document.addEventListener("change",e=>{
@@ -2151,6 +2220,7 @@ renderAll();tick();
     clearTimeout(timer);loaded=true;dbErr="";
     events=snap.docs.map(d=>({id:d.id,...d.data()})).filter(e=>typeof e.fecha==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.fecha));
     renderAll();
+    findeADiaDeSemana();
   },err=>{clearTimeout(timer);dbErr="No pude leer tus evaluaciones. Recarga la página.";renderAll()});
   const sub=(col,fn)=>db.collection(col).onSnapshot(snap=>{const m={};for(const d of snap.docs)m[d.id]=d.data();fn(m)},()=>{});
   sub("progreso",m=>{prog=m;if(loaded)renderAll()});
