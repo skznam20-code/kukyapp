@@ -642,6 +642,38 @@ details.plegable>summary{cursor:pointer;list-style:none;font:800 1.05rem var(--d
 details.plegable>summary::-webkit-details-marker{display:none}
 details.plegable[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:-1px}
 details.plegable>summary:hover{border-color:var(--d2)}
+/* ---------- sala de estudio compartida ---------- */
+.sala{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.sala .sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sala .sh h3{font-family:var(--display);font-size:1.05rem;margin:0}
+.sala .cod{font:800 .82rem var(--body);letter-spacing:.12em;background:var(--d1s);color:var(--d1);border-radius:99px;padding:4px 11px}
+.sala .sh .linkbtn{margin-left:auto}
+.quienes{display:grid;gap:9px}
+.quien{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:13px;padding:8px 10px}
+.quien img{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none;background:var(--surface)}
+.quien .qn{flex:1;min-width:0}
+.quien .qn b{display:block;font-size:.95rem}
+.quien .qn span{font-size:.8rem;color:var(--muted)}
+.quien .qt{font:800 1rem var(--body);font-variant-numeric:tabular-nums;flex:none}
+.est{display:inline-flex;align-items:center;gap:5px;font:700 .74rem var(--body);border-radius:99px;padding:2px 9px}
+.est::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.est.estudio{background:var(--oks);color:var(--ok)}
+.est.descanso{background:var(--d1s);color:var(--d1)}
+.est.pausa{background:var(--warns);color:var(--warn)}
+.est.off{background:var(--past);color:var(--muted)}
+.est.estudio::before{animation:kkLatir 2.4s ease-in-out infinite}
+@keyframes kkLatir{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.animos{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.animos button{font:700 .8rem var(--body);border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 11px;cursor:pointer}
+.animos button:hover{border-color:var(--d3)}
+.salaform{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.salaform input{width:auto;flex:1 1 130px;min-width:0}
+.burbuja{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;font:700 .92rem var(--body);box-shadow:0 8px 24px rgba(0,0,0,.22);animation:kkSube .4s ease both}
+@keyframes kkSube{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.fiesta{position:fixed;inset:0;pointer-events:none;z-index:29;overflow:hidden}
+.fiesta i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:kkCae 2.6s linear forwards}
+@keyframes kkCae{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.fiesta{display:none}.est.estudio::before{animation:none}.burbuja{animation:none}}
 </style>
 
 </head>
@@ -666,6 +698,7 @@ details.plegable>summary:hover{border-color:var(--d2)}
     <div class="countdown" id="countdown" hidden></div>
     <div class="today" id="todayBox"><div><span class="lbl">Hoy</span><div class="big" id="todayTxt">…</div><div class="small" id="todayNext">Cargando tus evaluaciones…</div><div id="lateToday" style="margin-top:6px"></div></div><div class="count" id="countBox"></div><img class="stk" id="stkToday" alt=""></div>
     <div class="pomo" id="pomoBox" hidden></div>
+    <div id="salaBox" hidden></div>
     <div class="prog" id="progBox" hidden></div>
     <div class="calhead"><h2 id="monthTitle">Mes</h2><div class="nav"><span class="seg" role="group" aria-label="Vista"><button id="vMes" aria-pressed="true">Mes</button><button id="vSem" aria-pressed="false">Semana</button></span><button class="nb" id="prevM" aria-label="Anterior">←</button><button class="nb" id="todayM">Hoy</button><button class="nb" id="nextM" aria-label="Siguiente">→</button></div></div>
     <div class="grid" id="cal"></div>
@@ -1375,7 +1408,7 @@ function pomoEstado(hechos,tot){
   if(hechos>0)return "👏 Vas bien, sigue con el siguiente";
   return "Toca un bloque del día para empezar";
 }
-const salaBtn=()=>T&&T.sala?`<button class="play" data-salaoff="1">Salir</button>`:`<button class="play" data-sala="1">👯 Pomodoro a la par</button>`;
+const salaBtn=()=>`${T&&T.sala?`<button class="play" data-salaoff="1">Salir del ciclo</button>`:`<button class="play" data-sala="1">👯 Pomodoro a la par</button>`}<button class="play" data-salaabrir="1" style="margin-left:6px">🏠 Sala de estudio</button>`;
 function renderPomo(){
   const el=$("pomoBox");if(!el)return;
   const t=plan[TODAY];
@@ -1447,6 +1480,146 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&EDIT){EDIT=null;renderEdit()}});
 
+/* ---------- sala de estudio compartida ----------
+   Hace falta Firebase: sin configuracion, la sala no se enciende y la app
+   sigue igual que siempre. Solo se comparte apodo, estado y pomodoros. */
+const FBCFG=null;
+const FBVER="10.12.0";
+let SALA={codigo:"",nick:"",uid:"",miembros:{},estado:"fuera",msg:"",abierta:false};
+try{const g=JSON.parse(localStorage.getItem("sala")||"null");if(g){SALA.codigo=g.codigo||"";SALA.nick=g.nick||""}}catch(_){}
+const salaGuardar=()=>{try{localStorage.setItem("sala",JSON.stringify({codigo:SALA.codigo,nick:SALA.nick}))}catch(_){}};
+const nuevoCodigo=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<8;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
+const stkDe=id=>{const v=Object.values(STK);let h=0;for(const c of String(id||"x"))h=(h*31+c.charCodeAt(0))>>>0;return v[h%v.length]};
+
+/* lo que publico de mi: estado, cuando termina mi fase y cuantos pomodoros llevo */
+function miEstado(){
+  const pom=(dias[TODAY]||{}).hechos||0;
+  if(!T)return {estado:"libre",fin:0,materia:"",pomos:pom,dia:TODAY};
+  if(T.sala){const s=salaEstado();return {estado:s.fase==="e"?"estudio":"descanso",fin:Date.now()+s.rem*1000,materia:"",pomos:pom,dia:TODAY}}
+  if(T.paused!=null)return {estado:"pausa",fin:0,materia:salaMateria(),pomos:pom,dia:TODAY};
+  return {estado:T.mode==="study"?"estudio":"descanso",fin:T.end||0,materia:salaMateria(),pomos:pom,dia:TODAY};
+}
+function salaMateria(){
+  if(ajustes.compartirMateria===false||!T||!T.label)return "";
+  const m=String(T.label).split(":")[1]||"";return m.trim().slice(0,24);
+}
+let fbRef=null,fbMio=null,fbPub=0;
+const salaT=()=>window.__salaT||null;
+
+async function fbCargar(){
+  if(window.firebase&&window.firebase.database)return true;
+  if(!FBCFG)return false;
+  for(const f of ["firebase-app-compat.js","firebase-auth-compat.js","firebase-database-compat.js"]){
+    await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://www.gstatic.com/firebasejs/"+FBVER+"/"+f;sc.onload=ok;sc.onerror=()=>no(new Error("sin red"));document.head.appendChild(sc)});
+  }
+  firebase.initializeApp(FBCFG);
+  return true;
+}
+async function salaEntrar(cod,nick){
+  cod=String(cod||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);
+  nick=String(nick||"").trim().slice(0,20);
+  if(cod.length<8){SALA.msg="El código tiene 8 letras.";renderSala();return}
+  if(!nick){SALA.msg="Ponte un apodo para que Cami sepa quién eres.";renderSala();return}
+  SALA.codigo=cod;SALA.nick=nick;SALA.msg="Conectando…";SALA.estado="conectando";salaGuardar();renderSala();
+  const alt=salaT();
+  try{
+    if(alt){SALA.uid=await alt.conectar(cod,nick,m=>{SALA.miembros=m;renderSala()},a=>animoRecibido(a));}
+    else{
+      if(!await fbCargar()){SALA.estado="fuera";SALA.msg="Todavía no conecto la sala: me falta la configuración de Firebase.";renderSala();return}
+      const cred=await firebase.auth().signInAnonymously();
+      SALA.uid=cred.user.uid;
+      fbRef=firebase.database().ref("salas/"+cod);
+      fbMio=fbRef.child("miembros/"+SALA.uid);
+      fbMio.onDisconnect().update({estado:"off"});
+      fbRef.child("miembros").on("value",sn=>{SALA.miembros=sn.val()||{};renderSala()});
+      fbRef.child("animos").limitToLast(1).on("child_added",sn=>{const a=sn.val();if(a&&a.de!==SALA.nick&&Date.now()-(a.t||0)<120000)animoRecibido(a)});
+    }
+    SALA.estado="dentro";SALA.msg="";
+    salaPublicar(true);
+    renderSala();
+  }catch(e){SALA.estado="fuera";SALA.msg="No pude entrar a la sala. ¿Tienes internet?";renderSala()}
+}
+function salaSalir(){
+  try{if(fbMio)fbMio.update({estado:"off"});if(fbRef)fbRef.child("miembros").off();if(fbRef)fbRef.child("animos").off();}catch(_){}
+  const alt=salaT();if(alt&&alt.salir)alt.salir();
+  fbRef=null;fbMio=null;SALA.estado="fuera";SALA.miembros={};renderSala();
+}
+function salaPublicar(forzar){
+  if(SALA.estado!=="dentro")return;
+  const now=Date.now();if(!forzar&&now-fbPub<12000)return;fbPub=now;
+  const yo={nick:SALA.nick,...miEstado(),visto:now};
+  const alt=salaT();
+  if(alt)alt.publicar(yo);
+  else if(fbMio)fbMio.update({...yo,visto:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
+}
+function salaAnimo(txt){
+  if(SALA.estado!=="dentro")return;
+  const a={de:SALA.nick,txt:String(txt).slice(0,60),t:Date.now()};
+  const alt=salaT();
+  if(alt)alt.animo(a);else if(fbRef)fbRef.child("animos").push(a).catch(()=>{});
+  burbuja("Le mandaste: "+txt);
+}
+function animoRecibido(a){if(a&&a.txt)burbuja((a.de?a.de+": ":"")+a.txt)}
+let burbT=null;
+function burbuja(txt){
+  let b=$("burbuja");
+  if(!b){b=document.createElement("div");b.id="burbuja";b.className="burbuja";document.body.appendChild(b)}
+  b.textContent=txt;clearTimeout(burbT);burbT=setTimeout(()=>{b.remove()},4200);
+}
+function fiesta(){
+  try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return}catch(_){}
+  const f=document.createElement("div");f.className="fiesta";
+  const cs=["var(--d1)","var(--d2)","var(--d3)","var(--d5)","var(--ok)"];
+  for(let i=0;i<22;i++){const i2=document.createElement("i");
+    i2.style.left=Math.random()*100+"%";i2.style.background=cs[i%cs.length];
+    i2.style.animationDelay=(Math.random()*.6)+"s";f.appendChild(i2)}
+  document.body.appendChild(f);setTimeout(()=>f.remove(),3400);
+}
+const ESTN={estudio:"concentrada",descanso:"en descanso",pausa:"en pausa",libre:"conectada",off:"desconectada"};
+let POMPREV={};
+function renderSala(){
+  const el=$("salaBox");if(!el)return;
+  if(!SALA.abierta&&SALA.estado!=="dentro"){el.hidden=true;return}
+  el.hidden=false;el.className="sala";
+  if(SALA.estado!=="dentro"&&!FBCFG&&!salaT()){
+    el.innerHTML=`<div class="sh"><h3>Sala de estudio</h3><button class="linkbtn" data-salacerrar>Cerrar</button></div>
+      <p class="small" style="margin:0">Ya está armada: verse conectadas, el estado de cada una, los cronómetros por separado y los mensajes de ánimo. Falta enchufarla al servicio; te pedí por el chat los datos de Firebase y en cuanto me los pases queda andando.</p>
+      <div class="animos"><button data-sala="1">Mientras tanto, pomodoro a la par</button></div>`;
+    return;
+  }
+  if(SALA.estado!=="dentro"){
+    el.innerHTML=`<div class="sh"><h3>Sala de estudio</h3><button class="linkbtn" data-salacerrar>Cerrar</button></div>
+      <p class="small" style="margin:0">Entra con el mismo código que Cami y se ven estudiando, cada una con su propio temporizador.</p>
+      <div class="salaform">
+        <input id="salaNick" placeholder="Tu apodo" value="${esc(SALA.nick)}" maxlength="20">
+        <input id="salaCod" placeholder="Código de la sala" value="${esc(SALA.codigo)}" maxlength="12" style="text-transform:uppercase">
+        <button class="pill" data-salaentrar>Entrar</button>
+        <button class="linkbtn" data-salanueva>Crear una sala nueva</button>
+      </div>
+      ${SALA.msg?`<p class="small" style="margin:8px 0 0">${esc(SALA.msg)}</p>`:""}`;
+    return;
+  }
+  const ms=Object.entries(SALA.miembros||{}).sort((a,b)=>(a[0]===SALA.uid?-1:1));
+  const ahora=Date.now();
+  let h=`<div class="sh"><h3>Sala de estudio</h3><span class="cod">${esc(SALA.codigo)}</span><button class="linkbtn" data-salasalir>Salir</button></div><div class="quienes">`;
+  for(const [uid,m] of ms){
+    const mio=uid===SALA.uid;
+    const viejo=m.visto&&ahora-m.visto>120000;
+    const est=viejo?"off":(m.estado||"libre");
+    const rem=m.fin&&est!=="off"&&est!=="pausa"?Math.max(0,Math.round((m.fin-ahora)/1000)):0;
+    if(!mio&&POMPREV[uid]!=null&&(m.pomos||0)>POMPREV[uid]&&m.dia===TODAY){burbuja((m.nick||"Tu compa")+" terminó un pomodoro 🎉");fiesta()}
+    POMPREV[uid]=m.pomos||0;
+    h+=`<div class="quien"><img src="${esc(stkDe(uid))}" alt=""><div class="qn"><b>${esc(m.nick||"Alguien")}${mio?" (tú)":""}</b>
+      <span class="est ${est}">${ESTN[est]||est}</span>
+      <span>${m.pomos?` · ${m.pomos} ${m.pomos===1?"pomodoro":"pomodoros"} hoy`:""}${m.materia?" · "+esc(m.materia):""}</span></div>
+      <span class="qt">${rem?pad(Math.floor(rem/60))+":"+pad(rem%60):""}</span></div>`;
+  }
+  h+=`</div><div class="animos">${["¡Vamos! 💪","Ánimo 🌱","Yo sigo acá 👀","Último empujón ✨"].map(t=>`<button data-animo="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+  const juntas=ms.filter(([,m])=>m.estado==="descanso").length;
+  if(juntas>1)h+=`<p class="small" style="margin:8px 0 0">Las dos en descanso 🍵</p>`;
+  el.innerHTML=h;
+}
+setInterval(()=>{if(SALA.estado==="dentro"){salaPublicar();renderSala()}},5000);
 /* ---------- recordatorio diario ---------- */
 async function ponerAviso(h){
   ajustes={...ajustes,aviso:h};saveAjustes();
@@ -1524,6 +1697,12 @@ $("tStop").onclick=()=>{T=null;saveT();tick();renderPomo()};
 document.addEventListener("click",e=>{
   const c=e.target.closest(".cell[data-day],.wd[data-day]");if(c){selected=c.dataset.day;renderCal();return}
   if(e.target.closest("[data-sala]")){entrarSala();return}
+  if(e.target.closest("[data-salaabrir]")){SALA.abierta=true;renderSala();if(SALA.codigo&&SALA.nick&&SALA.estado==="fuera")salaEntrar(SALA.codigo,SALA.nick);return}
+  if(e.target.closest("[data-salacerrar]")){SALA.abierta=false;renderSala();return}
+  if(e.target.closest("[data-salanueva]")){const n=$("salaNick");SALA.nick=(n&&n.value)||SALA.nick;SALA.codigo=nuevoCodigo();salaGuardar();salaEntrar(SALA.codigo,SALA.nick);return}
+  if(e.target.closest("[data-salaentrar]")){salaEntrar($("salaCod").value,$("salaNick").value);return}
+  if(e.target.closest("[data-salasalir]")){salaSalir();return}
+  const an=e.target.closest("[data-animo]");if(an){salaAnimo(an.dataset.animo);return}
   if(e.target.closest("[data-salaoff]")){T=null;saveT();tick();renderPomo();return}
   const pl=e.target.closest("[data-play]");if(pl){startPomo(pl.dataset.label,Number(pl.dataset.min));return}
   const am=e.target.closest("[data-addm]");if(am){addMateria(am.dataset.addm);return}
