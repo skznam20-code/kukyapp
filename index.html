@@ -1483,7 +1483,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&EDIT){EDIT=null;ren
 /* ---------- sala de estudio compartida ----------
    Hace falta Firebase: sin configuracion, la sala no se enciende y la app
    sigue igual que siempre. Solo se comparte apodo, estado y pomodoros. */
-const FBCFG=null;
+const FBCFG={apiKey:"AIzaSyBWox9mpgn6J-KPlsyNkwMOpMckZrOaVF8",authDomain:"kukyapp-67962.firebaseapp.com",databaseURL:"https://kukyapp-67962-default-rtdb.firebaseio.com",projectId:"kukyapp-67962",storageBucket:"kukyapp-67962.firebasestorage.app",messagingSenderId:"676205455524",appId:"1:676205455524:web:3f586791adf655edf55e31"};
 const FBVER="10.12.0";
 let SALA={codigo:"",nick:"",uid:"",miembros:{},estado:"fuera",msg:"",abierta:false};
 try{const g=JSON.parse(localStorage.getItem("sala")||"null");if(g){SALA.codigo=g.codigo||"";SALA.nick=g.nick||""}}catch(_){}
