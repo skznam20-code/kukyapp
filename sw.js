@@ -1,4 +1,4 @@
-const V="kuky-v1617375a";
+const V="kuky-v76b9b90a";
 const CORE=["./","./index.html","./app.webmanifest","./contenido.json","./icon-192.png","./icon-512.png","./icon-maskable.png","./apple-touch-icon.png"];
 self.addEventListener("install",e=>{
   e.waitUntil((async()=>{
@@ -37,3 +37,31 @@ self.addEventListener("fetch",e=>{
     e.respondWith(swr(r));
   }
 });
+
+/* recordatorio diario, cuando el navegador lo permite */
+function leerDatos(){return new Promise(res=>{let r;try{r=indexedDB.open("kukyapp",1)}catch(_){return res(null)}
+  r.onsuccess=()=>{try{const t=r.result.transaction("kv","readonly").objectStore("kv").get("datos");
+    t.onsuccess=()=>res(t.result||null);t.onerror=()=>res(null)}catch(_){res(null)}};
+  r.onerror=()=>res(null)});}
+function guardar(k,v){return new Promise(res=>{let r;try{r=indexedDB.open("kukyapp",1)}catch(_){return res()}
+  r.onsuccess=()=>{try{const t=r.result.transaction("kv","readwrite").objectStore("kv").put(v,k);t.onsuccess=()=>res();t.onerror=()=>res()}catch(_){res()}};
+  r.onerror=()=>res()});}
+function leer(k){return new Promise(res=>{let r;try{r=indexedDB.open("kukyapp",1)}catch(_){return res(null)}
+  r.onsuccess=()=>{try{const t=r.result.transaction("kv","readonly").objectStore("kv").get(k);t.onsuccess=()=>res(t.result||null);t.onerror=()=>res(null)}catch(_){res(null)}};
+  r.onerror=()=>res(null)});}
+const diaLocal=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+async function avisar(){
+  const d=await leerDatos();if(!d)return;
+  const aj=(d.ajustes&&d.ajustes.general)||{};
+  const h=aj.aviso;if(!h)return;
+  const n=new Date(),hoy=diaLocal(n),dow=n.getDay();
+  if(aj.finde!==false&&(dow===0||dow===6))return;
+  if(((d.dias&&d.dias[hoy]||{}).hechos||0)>0)return;
+  const ahora=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+  if(ahora<h)return;
+  if(await leer("avisado")===hoy)return;
+  await guardar("avisado",hoy);
+  await self.registration.showNotification("Tu ratito de hoy",{body:"Aunque sea 25 minutos. Abre KukyApp y partimos.",icon:"./icon-192.png",tag:"kuky-aviso"});
+}
+self.addEventListener("periodicsync",e=>{if(e.tag==="kuky-aviso")e.waitUntil(avisar())});
+self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(clients.openWindow("./"))});
