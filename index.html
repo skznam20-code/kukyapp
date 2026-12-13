@@ -89,6 +89,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .blk p{margin:2px 0 0;color:var(--muted);font-size:.92rem}
 .blk.done b,.blk.done p{text-decoration:line-through;opacity:.6}
 .blk input{width:1.15rem;height:1.15rem;margin-top:4px;accent-color:var(--d1)}
+/* lista del dia */
+.todo{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.todoh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.todo ul{list-style:none;margin:0;padding:0}
+.todo li{display:flex;align-items:center;gap:4px;padding:4px 0}
+.todo li label{flex:1;display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
+.todo li input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--d1)}
+.todo li span{overflow-wrap:anywhere}
+.todo li.ok span{text-decoration:line-through;color:var(--muted)}
+.tdb{border:0;background:none;color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;padding:5px 7px;border-radius:8px;flex:none}
+.tdb:hover{color:var(--ink);background:var(--line)}
+.todoadd{display:flex;gap:6px;margin-top:6px}
+.todoadd input{flex:1}
+.todoadd .pill{flex:none}
 .blk.evalb{background:var(--cs);border-radius:10px;padding:10px;border:0;margin:4px 0}
 .blk.evalb b{color:var(--cc)}
 .min{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted);font-size:.85rem;white-space:nowrap;padding-top:2px}
@@ -822,7 +836,7 @@ const withBreaks=m=>m+10*Math.max(0,Math.round(m/50)-1);
 const dots=(n,half)=>`<span class="dots" aria-hidden="true">${"<i></i>".repeat(Math.min(n,8))}${half?'<i class="h"></i>':""}</span>`;
 function pomoTxt(min){if(min<40)return `${dots(0,true)} ${fmtMin(min)}`;const n=pomos(min);return `${dots(n)} ${n} ${n===1?"pomodoro":"pomodoros"}`}
 const nPom=load=>String(Math.round(load/50*2)/2).replace(".",",");
-function dayLoadTxt(load){return load?`${nPom(load)} pomodoros · ≈ ${fmtMin(withBreaks(load))}`:""}
+function dayLoadTxt(load){const n=nPom(load);return load?`${n} ${n==1?"pomodoro":"pomodoros"} · ≈ ${fmtMin(withBreaks(load))}`:""}
 const TIPO={examen:"Examen",parcial:"Parcial",control:"Control",presentacion:"Presentación",trivia:"Trivia",tarea:"Entrega"};
 const DEF_H={examen:10,parcial:8,control:3,presentacion:3,trivia:3,tarea:3};
 const COLORS=["d1","d2","d3","d4","d5"];
@@ -856,7 +870,7 @@ const saveDone=()=>{try{localStorage.setItem("done",JSON.stringify(done))}catch(
 
 /* ---------- planificador con repaso espaciado ---------- */
 /* progreso por tema, racha y ajustes (vienen de la base de datos) */
-let prog={},dias={},ajustes={},srs={};
+let prog={},dias={},ajustes={},srs={},todos={};
 const hash=t=>{let h=5381;for(const c of String(t))h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)};
 const pid=(ev,t)=>(String(ev).slice(0,60)+"-"+hash(t)).replace(/[^A-Za-z0-9_\-]/g,"-");
 const P=(ev,t)=>prog[pid(ev,t)]||{};
@@ -1014,7 +1028,16 @@ function blockHTML(b,day){
   else{title="Antes de "+e.titulo;detail="Solo tus falladas y esquemas. Desayuna y llega con tiempo."}
   return `<div class="blk${isDone?" done":""}" style="${cvars(e.materia)}"><input type="checkbox" data-id="${esc(b.id)}" ${isDone?"checked":""} aria-label="Marcar como hecho"><div><span class="chip">${esc(e.materia)}</span><span class="kind">${label}</span><br>${tHTML?`<span class="tchips">${tHTML}</span>`:`<b>${esc(title)}</b>`}<p>${esc(detail)}</p></div><span class="side"><span class="min">${b.kind==="task"?"a tu ritmo":pomoTxt(b.min)}</span>${day===TODAY&&!isDone&&b.kind!=="task"?`<button class="play" data-play="${esc(b.id)}" data-label="${esc(label+": "+title)}" data-min="${b.min}">▶ Empezar</button>`:""}</span></div>`;
 }
-function dayHTML(k,{showEmpty=true}={}){
+/* lista del dia: cosas tuyas, aparte de los bloques del plan */
+const todosDe=k=>Object.entries(todos).filter(([,t])=>t&&t.fecha===k&&t.txt).map(([id,t])=>({id,...t})).sort((a,b)=>(a.orden||0)-(b.orden||0));
+function todoHTML(k,form){
+  const ts=todosDe(k);if(!ts.length&&!form)return"";
+  const h=ts.filter(t=>t.hecho).length;
+  const li=ts.map(t=>`<li class="${t.hecho?"ok":""}"><label><input type="checkbox" data-tdo="${esc(t.id)}" ${t.hecho?"checked":""}><span>${esc(t.txt)}</span></label>${t.hecho?"":`<button class="tdb" data-tdmv="${esc(t.id)}" title="Pasar al día siguiente" aria-label="Pasar al día siguiente">→</button>`}<button class="tdb" data-tddel="${esc(t.id)}" title="Quitar" aria-label="Quitar">×</button></li>`).join("");
+  return `<div class="todo"><div class="todoh"><b>📝 Mi lista</b>${ts.length?`<span class="small">${h}/${ts.length}</span>`:""}</div>${li?`<ul>${li}</ul>`:""}${form?`<form class="todoadd" data-tdadd="${k}"><input name="t" maxlength="140" placeholder="Añade algo para este día" autocomplete="off" aria-label="Nueva tarea"><button class="pill" type="submit">Añadir</button></form>`:""}</div>`;
+}
+function renderTodo(){renderCal();renderPlan()}
+function dayHTML(k,{showEmpty=true,todoForm=false}={}){
   const d=plan[k];const load=d?d.load:0;
   const tag=k===TODAY?" · hoy":k===addDays(TODAY,1)?" · mañana":"";
   const lc=loadClass(load,k);
@@ -1023,7 +1046,7 @@ function dayHTML(k,{showEmpty=true}={}){
   const cl=clasesDe(k);
   const clh=cl.length?`<div class="classes">Clases:${cl.map(c=>`<span><i>${esc(c.inicio)}</i> ${esc(c.materia)}</span>`).join("")}</div>`:"";
   const eve=k>=TODAY&&EXDATES.has(addDays(k,1))?`<div class="sleep">🌙 Mañana tienes examen: hoy el plan es más corto para que cierres el día temprano y duermas bien.</div>`:"";
-  return `<div class="day"><div class="dayhead"><h2>${longDate(k)}${tag}</h2><span class="load ${lc}">${loadTxt}</span></div>${clh}${eve}${body}</div>`;
+  return `<div class="day"><div class="dayhead"><h2>${longDate(k)}${tag}</h2><span class="load ${lc}">${loadTxt}</span></div>${clh}${eve}${body}${todoHTML(k,todoForm)}</div>`;
 }
 
 /* ---------- render ---------- */
@@ -1055,7 +1078,7 @@ function tareasPill(k,nEv){
 function renderCal(){
   $("vMes").setAttribute("aria-pressed",calMode==="mes");$("vSem").setAttribute("aria-pressed",calMode==="sem");
   $("cal").hidden=calMode!=="mes";$("week").hidden=calMode!=="sem";
-  if(calMode==="sem"){renderWeek();$("selDay").innerHTML=dayHTML(selected);return}
+  if(calMode==="sem"){renderWeek();$("selDay").innerHTML=dayHTML(selected,{todoForm:true});return}
   const {y,m}=view;
   $("monthTitle").textContent=cap1(MESES[m])+" "+y;
   const first=new Date(y,m,1),lead=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate();
@@ -1070,7 +1093,7 @@ function renderCal(){
     h+=`<button class="${cls}" data-day="${k}" aria-label="${esc(lbl)}"><span class="num">${d}${k===TODAY?'<span class="hoy">HOY</span>':""}</span>${evs.map(e=>`<span class="ev${e.hecho?" hecho":""}" style="${cvars(e.materia)}">${esc(e.titulo)}</span>`).join("")}${tareasPill(k,evs.length)}${load&&k>=TODAY?`<span class="ld"><i style="width:${Math.min(100,load/capFor(k)*100)}%;background:${loadColor(load,k)}"></i></span>`:""}</button>`;
   }
   $("cal").innerHTML=h;
-  $("selDay").innerHTML=dayHTML(selected);
+  $("selDay").innerHTML=dayHTML(selected,{todoForm:true});
 }
 let MOVIDAS=0,moviendo=false;
 /* las entregas que caen sabado o domingo pasan al viernes (o al lunes si el viernes ya paso) */
@@ -1470,6 +1493,20 @@ function renderEdit(){
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-esave="1">Guardar</button><button class="pill" data-ecancel="1">Cancelar</button></div></div>`;
 }
 document.addEventListener("change",e=>{const s=e.target.closest("[data-etema]");if(s&&EDIT){EDIT[s.dataset.etema].tema=s.value}});
+/* lista del dia */
+document.addEventListener("change",e=>{const c=e.target.closest("input[data-tdo]");if(!c||!db)return;
+  const id=c.dataset.tdo;if(todos[id])todos[id]={...todos[id],hecho:c.checked};db.collection("todo").doc(id).update({hecho:c.checked}).catch(()=>{});renderTodo()});
+document.addEventListener("click",e=>{
+  const mv=e.target.closest("[data-tdmv]");
+  if(mv&&db){const id=mv.dataset.tdmv,t=todos[id];if(!t)return;const nf=addDays(t.fecha,1);todos[id]={...t,fecha:nf};db.collection("todo").doc(id).update({fecha:nf}).catch(()=>{});renderTodo();return}
+  const dl=e.target.closest("[data-tddel]");
+  if(dl&&db){const id=dl.dataset.tddel;delete todos[id];db.collection("todo").doc(id).delete().catch(()=>{});renderTodo();return}
+});
+document.addEventListener("submit",e=>{const f=e.target.closest("form[data-tdadd]");if(!f)return;e.preventDefault();
+  const inp=f.querySelector("input");const txt=(inp.value||"").trim().slice(0,140);if(!txt||!db)return;
+  const k=f.dataset.tdadd,id="td-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const doc={fecha:k,txt,hecho:false,orden:Date.now()};todos[id]=doc;db.collection("todo").doc(id).set(doc).catch(()=>{});
+  renderTodo();const n=document.querySelector(`form[data-tdadd="${k}"] input`);if(n)n.focus()});
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-findeundo]")){deshacerFinde();return}
   const l=e.target.closest("[data-late]");if(l){ajustes={...ajustes,skip:l.dataset.late==="1"?TODAY:""};saveAjustes();renderAll();return}
@@ -2500,6 +2537,7 @@ renderAll();tick();
   const sub=(col,fn)=>db.collection(col).onSnapshot(snap=>{const m={};for(const d of snap.docs)m[d.id]=d.data();fn(m)},()=>{});
   sub("progreso",m=>{prog=m;if(loaded)renderAll()});
   sub("dias",m=>{dias=m;renderProgress()});
+  sub("todo",m=>{todos=m;if(loaded)renderTodo()});
   sub("ajustes",m=>{ajustes=m.general||{};aplicaEstilo();if(AJ)renderAjustes();const c=Number(ajustes.cap);if(c>0){cap=c;try{localStorage.setItem("cap",c)}catch(_){}}if(loaded)renderAll()});
   sub("srs",m=>{srs=m;buildCards(true)});
   db.collection("tarjetas").onSnapshot(snap=>{cLoaded=true;cards=snap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.q&&c.a);buildCards(true)},()=>{cLoaded=true;renderCards()});
