@@ -894,6 +894,8 @@ function buildPlan(){
   EVDATES=new Set(fut.filter(e=>e.tipo!=="tarea").map(e=>e.fecha));
   EXDATES=new Set(fut.filter(e=>["examen","parcial","control"].includes(e.tipo)).map(e=>e.fecha));
   const fits=(k,m)=>!(findeLibre()&&esFinde(k))&&get(k).load+m<=capFor(k)+15;
+  /* un aviso de entrega nunca cae en finde: se corre al dia de semana anterior */
+  const diaAviso=k=>{if(!(findeLibre()&&esFinde(k)))return k>=TODAY?k:null;let d=k;for(let i=0;i<7;i++){d=addDays(d,-1);if(!esFinde(d))return d>=TODAY?d:null}return null};
   for(const e of events.filter(e=>e.fecha<TODAY)) get(e.fecha).blocks.push({kind:"eval",ev:e,min:0,id:"ev-"+e.id});
   /* 1) lo fijo de cada evaluación: día D, víspera y simulacro */
   const study=[];
@@ -903,11 +905,11 @@ function buildPlan(){
     const total=(Number(e.horas)||DEF_H[e.tipo]||4)*60;
     const conTemas=Array.isArray(e.temas)&&e.temas.length;
     if(e.tipo==="tarea"&&!Number(e.horas)&&!conTemas){
-      if(span>=1)add(addDays(e.fecha,-1),{kind:"task",ev:e,min:0,topics:[]});
-      if(span>=3)add(addDays(e.fecha,-3),{kind:"task",ev:e,min:0,topics:[]});
+      if(span>=1){const a=diaAviso(addDays(e.fecha,-1));if(a)add(a,{kind:"task",ev:e,min:0,topics:[]})}
+      if(span>=3){const a=diaAviso(addDays(e.fecha,-3));if(a)add(a,{kind:"task",ev:e,min:0,topics:[]})}
       continue}
     if(e.tipo==="tarea"&&conTemas){
-      if(span>=1)add(addDays(e.fecha,-1),{kind:"task",ev:e,min:0,topics:[]});
+      if(span>=1){const a=diaAviso(addDays(e.fecha,-1));if(a)add(a,{kind:"task",ev:e,min:0,topics:[]})}
       if(span>0)study.push({e,span,total:Number(e.horas)?total:e.temas.length*60});
       continue}
     if(span<=0){const now=new Date();const hhmm=pad(now.getHours())+":"+pad(now.getMinutes());if(!e.hora||e.hora>hhmm)add(e.fecha,{kind:"flash",ev:e,min:15,topics:[]});continue}
@@ -938,7 +940,7 @@ function buildPlan(){
     if(today.length){const mh=manualHoy();if(!(mh&&mh.some(m=>m.ev===e.id)))add(TODAY,{kind:"learn",ev:e,min:50*today.length,topics:today.slice(),fixed:true});for(const t of today)reviews(t,0)}
     const slots=[];
     todo.forEach((t,i)=>{
-      const ideal=learnStart+Math.floor(i*(winEnd-learnStart)/todo.length);
+      const ideal=learnStart+Math.floor((i+1)*(winEnd-learnStart)/(todo.length+1));
       let best=-1,score=Infinity;
       for(let d=learnStart;d<learnSpan;d++){
         const k=addDays(TODAY,d);if(!fits(k,per))continue;
@@ -1389,6 +1391,7 @@ function metaSemana(){
   for(let i=0;i<5;i++)if(((dias[addDays(lun,i)]||{}).hechos||0)>0)hechos++;
   return {lun,hechos};
 }
+const avisoHTML=()=>ajustes.aviso?`<span class="small">\u23f0 Te aviso a las ${esc(ajustes.aviso)} \u00b7 <button class="linkbtn" data-avir>cambiar</button></span>`:`<button class="linkbtn" data-avir>\u23f0 Ponme un recordatorio diario</button>`;
 function metaHTML(){
   const {lun,hechos}=metaSemana();
   const ini=["L","M","M","J","V"];
@@ -1408,30 +1411,31 @@ function pomoEstado(hechos,tot){
   if(hechos>0)return "👏 Vas bien, sigue con el siguiente";
   return "Toca un bloque del día para empezar";
 }
-const salaBtn=()=>`${T&&T.sala?`<button class="play" data-salaoff="1">Salir del ciclo</button>`:`<button class="play" data-sala="1">👯 Pomodoro a la par</button>`}<button class="play" data-salaabrir="1" style="margin-left:6px">🏠 Sala de estudio</button>`;
+const salaBtn=()=>`${T&&T.sala?`<button class="play" data-salaoff="1">Salir del ciclo</button>`:""}<button class="play" data-salaabrir="1">👯 Estudiar con Cami</button>`;
 function renderPomo(){
   const el=$("pomoBox");if(!el)return;
   const t=plan[TODAY];
   if(!loaded){el.hidden=true;return}
-  if(!t||!t.load){el.hidden=false;el.innerHTML=`<img class="stk" id="stkPomo" alt=""><div class="pm"><div class="pmtop"><b>0 Pomodoros</b><span class="small">hoy</span></div><div class="pmbar"><i style="width:0%"></i></div><div class="pmstate" id="pmState">${findeLibre()&&esFinde(TODAY)?"Finde libre. Descansa, te lo ganaste.":"Hoy no tienes bloques. Descansa o adelanta lo que más te cueste."}</div>${salaBtn()}</div>`;const i0=$("stkPomo");if(i0)i0.src=STK_POMO||($("stkToday")&&$("stkToday").src)||"";el.dataset.h=0;el.dataset.t=0;return}
+  if(!t||!t.load){el.hidden=false;el.innerHTML=`<img class="stk" id="stkPomo" alt=""><div class="pm"><div class="pmtop"><b>${findeLibre()&&esFinde(TODAY)?"Finde libre":"Hoy sin bloques"}</b></div><div class="pmstate" id="pmState">${findeLibre()&&esFinde(TODAY)?"Descansa, te lo ganaste.":"Descansa o adelanta lo que más te cueste."}</div>${salaBtn()}</div>`;const i0=$("stkPomo");if(i0)i0.src=STK_POMO||($("stkToday")&&$("stkToday").src)||"";el.dataset.h=0;el.dataset.t=0;return}
   const pend=t.blocks.filter(b=>b.kind!=="eval"&&!(b.kind==="learn"?b.topics.every(x=>P(b.ev.id,x).aprendido):done[b.id])).reduce((m,b)=>m+b.min,0);
   const tot=Math.max(1,pomos(t.load)),hechos=Math.max(0,Math.min(tot,pomos(Math.max(0,t.load-pend))));
   el.hidden=false;
   el.innerHTML=`<img class="stk" id="stkPomo" alt=""><div class="pm">
-    <div class="pmtop"><b>${hechos}/${tot} Pomodoros</b><span class="small">hoy</span></div>
+    <div class="pmtop"><b>${hechos} de ${tot} pomodoros</b><span class="small">hoy</span></div>
     <div class="pmbar"><i style="width:${Math.round(hechos/tot*100)}%"></i></div>
     <div class="pmstate" id="pmState">${esc(pomoEstado(hechos,tot))}</div>${salaBtn()}</div>`;
   const im=$("stkPomo");if(im)im.src=STK_POMO||($("stkToday")&&$("stkToday").src)||"";
   el.dataset.h=hechos;el.dataset.t=tot;
 }
+const nivTag=e=>{const m=/\bS(\d+)\b/.exec(e.titulo||"");return m?` <span class="small">\u00b7 S${m[1]}</span>`:""};
 function renderProgress(){
   const el=$("progBox");if(!loaded){el.hidden=true;return}
   const up=events.filter(e=>upcoming(e)&&e.tipo!=="trivia").sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const st=streak();
   el.hidden=!up.length&&!st;
-  el.innerHTML=`<div class="ph"><h2 style="font-size:1.1rem">Tu avance</h2>${metaHTML()}<span class="streak">${st?`<b>${st}</b> ${st===1?"día":"días seguidos"} estudiando`:"Marca un bloque hoy para empezar tu racha"}</span></div>
+  el.innerHTML=`<div class="ph"><h2 style="font-size:1.1rem">Tu avance</h2><span class="small">Meta de la semana</span>${metaHTML()}${avisoHTML()}<span class="streak">${st?`<b>${st}</b> ${st===1?"día":"días seguidos"} estudiando`:"Marca un bloque hoy para empezar tu racha"}</span></div>
   <div class="pgrid">${up.map(e=>{const ts=topicsOf(e),l=ts.filter(t=>P(e.id,t).aprendido).length,h=ts.filter(t=>P(e.id,t).dificil).length;
-    return `<div class="pi" style="${cvars(e.materia)}"><div class="t"><b>${esc(e.materia)}</b><span>${l} de ${ts.length} temas${h?` · ★ ${h}`:""}</span></div><div class="pb"><i style="width:${ts.length?l/ts.length*100:0}%"></i></div></div>`}).join("")}</div>`;
+    return `<div class="pi" style="${cvars(e.materia)}"><div class="t"><b>${esc(e.materia)}${nivTag(e)}</b><span>${l} de ${ts.length} temas${h?` · ★ ${h}`:""}</span></div><div class="pb"><i style="width:${ts.length?l/ts.length*100:0}%"></i></div></div>`}).join("")}</div>`;
 }
 function lateHTML(){
   if(!loaded)return"";
@@ -2291,6 +2295,7 @@ function renderAjustes(){
 }
 
 $("gearBtn").onclick=()=>{AJ=true;renderAjustes()};
+document.addEventListener("click",e=>{if(e.target.closest("[data-avir]")){AJ=true;renderAjustes();setTimeout(()=>{const i=$("avHora");if(i){i.scrollIntoView({block:"center"});i.focus()}},60)}});
 document.addEventListener("click",e=>{
   if(!AJ)return;
   const p=e.target.closest("#ajDlg [data-pal]");
