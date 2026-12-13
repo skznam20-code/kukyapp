@@ -77,6 +77,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted);margin:8px 0 18px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:14px;height:4px;border-radius:99px;display:inline-block}
+.calf{gap:4px!important;flex-wrap:wrap}.calf button{font:inherit;font-size:.74rem;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:2px 9px;cursor:pointer}
+.calf button[aria-pressed="true"]{background:var(--ts,var(--soft));color:var(--ta,var(--ink));border-color:var(--ta,var(--line))}
+.cell .tk.cl{border-style:solid;opacity:.85}.wb.cl{opacity:.8;border-style:dashed}
 
 /* días y bloques */
 .day{margin-bottom:22px}
@@ -330,6 +333,16 @@ body.timing .wrap{padding-bottom:120px}
 .hblk b{display:block;font-size:.85rem;line-height:1.25}
 .hblk span{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .hblk.sel{outline:2px solid var(--ink)}
+.htipo{display:inline-block;font-style:normal;font-size:.68rem;font-weight:700;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--surface);color:var(--muted);vertical-align:1px;white-space:nowrap}
+.hblk.t-turno,.hblk.t-rotacion{border-left-style:double;border-left-width:6px}
+.hblk.t-practico{background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(255,255,255,.35) 7px 9px)}
+.midia{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.racts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.racts .pill.on{background:var(--ta,var(--d3));color:#fff;border-color:var(--ta,var(--d3))}
+:root[data-theme="dark"] .racts .pill.on{color:#2a201d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .racts .pill.on{color:#2a201d}}
+.foldc.rfavf{--cc:var(--ta,var(--d3));--cs:var(--ts,var(--d3s))}
+.midia span{font-size:.8rem;font-weight:700;background:var(--ts,var(--d1s));color:var(--ink);border-radius:99px;padding:3px 10px}
 .daypick{display:flex;flex-wrap:wrap;gap:6px}
 .daypick label{display:inline-flex;align-items:center;gap:5px;border:1.5px dashed var(--line);border-radius:99px;padding:5px 11px;font:700 .82rem var(--body);cursor:pointer;margin:0}
 .daypick input{accent-color:var(--ink)}
@@ -801,7 +814,7 @@ input[type=checkbox]:checked{animation:kkPop .34s cubic-bezier(.3,1.6,.5,1)}
     <div class="calhead"><h2 id="monthTitle">Mes</h2><div class="nav"><span class="seg" role="group" aria-label="Vista"><button id="vMes" aria-pressed="true">Mes</button><button id="vSem" aria-pressed="false">Semana</button></span><button class="nb" id="prevM" aria-label="Anterior">←</button><button class="nb" id="todayM">Hoy</button><button class="nb" id="nextM" aria-label="Siguiente">→</button></div></div>
     <div class="grid" id="cal"></div>
     <div class="week" id="week" hidden></div>
-    <div class="legend"><span><i style="background:var(--ok)"></i>día liviano</span><span><i style="background:var(--warn)"></i>día medio</span><span><i style="background:var(--hot)"></i>sobre tu límite</span><span>Toca un día para ver qué toca.</span></div>
+    <div class="legend"><span class="calf" role="group" aria-label="Qué mostrar"><button data-calf="ex" aria-pressed="true">📝 Exámenes</button><button data-calf="es" aria-pressed="true">📚 Estudio</button><button data-calf="cl" aria-pressed="false">🏫 Clases</button></span><span><i style="background:var(--ok)"></i>día liviano</span><span><i style="background:var(--warn)"></i>día medio</span><span><i style="background:var(--hot)"></i>sobre tu límite</span><span>Toca un día para ver qué toca.</span></div>
     <div id="selDay"></div>
   </section>
 
@@ -851,6 +864,7 @@ input[type=checkbox]:checked{animation:kkPop .34s cubic-bezier(.3,1.6,.5,1)}
         <label for="hIni">Empieza<input id="hIni" type="time" required></label>
         <label for="hFin">Termina<input id="hFin" type="time"></label>
         <label for="hLugar">Dónde<input id="hLugar" placeholder="Aula 3, hospital…"></label>
+        <label for="hKind">Tipo<select id="hKind"><option value="clase">Clase</option><option value="practico">Práctico</option><option value="turno">Turno clínico</option><option value="rotacion">Rotación</option><option value="eval">Evaluación</option></select></label>
       </div>
       <label>Qué días<span class="daypick" id="hDias"></span></label>
       <div class="row">
@@ -1149,9 +1163,12 @@ function renderToday(){
 let calMode="mes";try{if(localStorage.getItem("calMode")==="sem")calMode="sem"}catch(_){}
 let weekStart=null;
 const mondayOf=k=>addDays(k,-((parse(k).getDay()+6)%7));
+let CALF={ex:true,es:true,cl:false};try{CALF={...CALF,...JSON.parse(localStorage.getItem("calF")||"{}")}}catch(_){}
+function calfSync(){document.querySelectorAll("[data-calf]").forEach(b=>b.setAttribute("aria-pressed",!!CALF[b.dataset.calf]))}
+function clasesPill(k){if(!CALF.cl)return"";const c=clasesDe(k);return c.length?`<span class="tk cl" title="${esc(c.map(h=>horasTxt(h)+" "+h.materia).join(" · "))}">🏫 ${c.length} ${c.length===1?"clase":"clases"}</span>`:""}
 const TKNOM={learn:"Estudiar",review:"Repasar",final:"Repaso gral.",flash:"Relámpago",sim:"Simulacro",task:"Entregar"};
 function tareasPill(k,nEv){
-  const d=plan[k];if(!d||!d.blocks)return"";
+  const d=plan[k];if(!CALF.es||!d||!d.blocks)return"";
   const bs=d.blocks.filter(b=>b.kind!=="eval");
   if(!bs.length)return"";
   const max=Math.max(1,3-nEv);
@@ -1160,7 +1177,7 @@ function tareasPill(k,nEv){
   return h;
 }
 function renderCal(){
-  $("vMes").setAttribute("aria-pressed",calMode==="mes");$("vSem").setAttribute("aria-pressed",calMode==="sem");
+  calfSync();$("vMes").setAttribute("aria-pressed",calMode==="mes");$("vSem").setAttribute("aria-pressed",calMode==="sem");
   $("cal").hidden=calMode!=="mes";$("week").hidden=calMode!=="sem";
   if(calMode==="sem"){renderWeek();$("selDay").innerHTML=dayHTML(selected,{todoForm:true});return}
   const {y,m}=view;
@@ -1170,11 +1187,11 @@ function renderCal(){
   for(let i=0;i<lead;i++)h+=`<div class="cell out" aria-hidden="true"></div>`;
   for(let d=1;d<=n;d++){
     const k=y+"-"+pad(m+1)+"-"+pad(d);
-    const evs=events.filter(e=>e.fecha===k);
+    const evs=CALF.ex?events.filter(e=>e.fecha===k):[];
     const load=plan[k]?plan[k].load:0;
     const cls=["cell",k<TODAY?"past":"",k===TODAY?"today":"",k===selected?"sel":""].join(" ");
     const lbl=longDate(k)+(evs.length?": "+evs.map(e=>e.titulo).join(", "):"")+(load?", "+fmtMin(load)+" de estudio":"");
-    h+=`<button class="${cls}" data-day="${k}" aria-label="${esc(lbl)}"><span class="num">${d}${k===TODAY?'<span class="hoy">HOY</span>':""}</span>${evs.map(e=>`<span class="ev${e.hecho?" hecho":""}" style="${cvars(e.materia)}">${esc(e.titulo)}</span>`).join("")}${tareasPill(k,evs.length)}${load&&k>=TODAY?`<span class="ld"><i style="width:${Math.min(100,load/capFor(k)*100)}%;background:${loadColor(load,k)}"></i></span>`:""}</button>`;
+    h+=`<button class="${cls}" data-day="${k}" aria-label="${esc(lbl)}"><span class="num">${d}${k===TODAY?'<span class="hoy">HOY</span>':""}</span>${evs.map(e=>`<span class="ev${e.hecho?" hecho":""}" style="${cvars(e.materia)}">${esc(e.titulo)}</span>`).join("")}${clasesPill(k)}${tareasPill(k,evs.length)}${load&&k>=TODAY?`<span class="ld"><i style="width:${Math.min(100,load/capFor(k)*100)}%;background:${loadColor(load,k)}"></i></span>`:""}</button>`;
   }
   $("cal").innerHTML=h;
   $("selDay").innerHTML=dayHTML(selected,{todoForm:true});
@@ -1241,7 +1258,7 @@ function renderWeek(){
   for(let i=0;i<7;i++){
     const k=addDays(weekStart,i),d=parse(k),pd=plan[k];
     const cls=["wd",k<TODAY?"past":loadClass(pd?pd.load:0,k),k===TODAY?"today":"",k===selected?"sel":""].join(" ");
-    const items=(pd?pd.blocks:[]).map(bk=>{const e=bk.ev;
+    const items=(CALF.cl?clasesDe(k).map(c=>`<div class="wb cl" style="${cvars(c.materia)}"><b>🏫 ${esc(horasTxt(c))}</b>${esc(c.materia)}</div>`).join(""):"")+(pd?pd.blocks:[]).filter(bk=>bk.kind==="eval"?CALF.ex:CALF.es).map(bk=>{const e=bk.ev;
       if(bk.kind==="eval")return `<div class="wb evx${e.hecho?" done":""}" style="${cvars(e.materia)}"><b>${esc(TIPO[e.tipo]||"Evaluación")}</b>${esc(e.titulo)}</div>`;
       return `<div class="wb${done[bk.id]?" done":""}" style="${cvars(e.materia)}"><b>${kindShort[bk.kind]} · ${bk.kind==="task"?"a tu ritmo":bk.min<40?fmtMin(bk.min):pomos(bk.min)+" pom."}</b>${esc(bk.kind==="learn"||bk.kind==="review"?bk.topics.join(" · "):e.materia)}</div>`}).join("");
     h+=`<button class="${cls}" data-day="${k}"><span class="h"><span>${DIAS[d.getDay()].slice(0,3)}</span><b>${d.getDate()}</b></span><span class="list" style="display:flex;flex-direction:column;gap:4px">${items||`<span class="small">${k<TODAY?"":"libre"}</span>`}</span>${pd&&pd.load?`<span class="tot">${dayLoadTxt(pd.load)}</span>`:""}</button>`;
@@ -1866,6 +1883,7 @@ $("prevM").onclick=()=>{if(calMode==="sem"){weekStart=addDays(weekStart,-7);retu
 $("nextM").onclick=()=>{if(calMode==="sem"){weekStart=addDays(weekStart,7);return renderCal()}view.m++;if(view.m>11){view.m=0;view.y++}renderCal()};
 $("todayM").onclick=()=>{const t=parse(TODAY);view={y:t.getFullYear(),m:t.getMonth()};selected=TODAY;weekStart=mondayOf(TODAY);renderCal()};
 $("vMes").onclick=()=>{calMode="mes";const d=parse(selected);view={y:d.getFullYear(),m:d.getMonth()};try{localStorage.setItem("calMode","mes")}catch(_){}renderCal()};
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-calf]");if(!b)return;CALF={...CALF,[b.dataset.calf]:!CALF[b.dataset.calf]};try{localStorage.setItem("calF",JSON.stringify(CALF))}catch(_){}renderCal()});
 $("vSem").onclick=()=>{calMode="sem";weekStart=mondayOf(selected);try{localStorage.setItem("calMode","sem")}catch(_){}renderCal()};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));for(const v of["mes","plan","horario","res","juegos","evals","notas","cards"])$("view-"+v).hidden=b.dataset.view!==v;try{localStorage.setItem("tab",b.dataset.view)}catch(_){}});
 try{const t=localStorage.getItem("tab");if(t&&t!=="mes")$("tab-"+t)?.click()}catch(_){}
@@ -1892,6 +1910,9 @@ const ORDEN_DIAS=[1,2,3,4,5,6,0];
 const toMin=t=>{const p=String(t||"").split(":");return (Number(p[0])||0)*60+(Number(p[1])||0)};
 const hhmm=m=>pad(Math.floor(m/60))+":"+pad(m%60);
 const horasTxt=h=>h.fin?`${h.inicio}–${h.fin}`:h.inicio;
+const HTIPO={practico:"🔬 Práctico",turno:"🏥 Turno",rotacion:"🩺 Rotación",eval:"📝 Evaluación"};
+const tipoTag=h=>HTIPO[h.tipo]?`<i class="htipo">${HTIPO[h.tipo]}</i>`:"";
+const faltaTxt=m=>m<1?"ya":m<60?`en ${m} min`:`en ${Math.floor(m/60)} h${m%60?" "+(m%60):""}`;
 function clasesDe(k){
   const d=parse(k).getDay();
   return horario.filter(h=>Number(h.dia)===d&&(!h.desde||k>=h.desde)&&(!h.hasta||k<=h.hasta))
@@ -1899,8 +1920,23 @@ function clasesDe(k){
 }
 const rangoTxt=h=>h.desde&&h.hasta?`${shortDate(h.desde)} a ${shortDate(h.hasta)}`:h.desde?`desde ${shortDate(h.desde)}`:h.hasta?`hasta ${shortDate(h.hasta)}`:"";
 function blkHTML(h){
-  return `<button class="hblk${hEdit===h.id?" sel":""}" style="${cvars(h.materia)}" data-hblk="${esc(h.id)}"><b>${esc(h.materia)}</b><span>${esc(horasTxt(h))}${h.lugar?" · "+esc(h.lugar):""}${rangoTxt(h)?" · "+esc(rangoTxt(h)):""}</span></button>`;
+  return `<button class="hblk${hEdit===h.id?" sel":""}${h.tipo&&h.tipo!=="clase"?" t-"+esc(h.tipo):""}" style="${cvars(h.materia)}" data-hblk="${esc(h.id)}"><b>${esc(h.materia)}${tipoTag(h)}</b><span>${esc(horasTxt(h))}${h.lugar?" · "+esc(h.lugar):""}${rangoTxt(h)?" · "+esc(rangoTxt(h)):""}</span></button>`;
 }
+/* "mi dia": lo que te toca hoy, en una linea */
+function miDiaHTML(){
+  const t=plan[TODAY];let pend=0;
+  if(t)pend=t.blocks.filter(b=>b.kind!=="eval"&&b.kind!=="task"&&!(b.kind==="learn"?b.topics.every(x=>P(b.ev.id,x).aprendido):done[b.id])).reduce((m,b)=>m+b.min,0);
+  const np=pend?pomos(pend):0;
+  const td=(typeof todosDe==="function"?todosDe(TODAY):[]).filter(x=>!x.hecho).length;
+  const ev=events.filter(e=>e.fecha===TODAY&&e.tipo!=="tarea").length,en=events.filter(e=>e.fecha===TODAY&&e.tipo==="tarea").length;
+  const ch=[];
+  ch.push(np?`⏱ ${np} ${np===1?"pomodoro":"pomodoros"}`:(findeLibre()&&esFinde(TODAY)?"🌿 Finde libre":"⏱ Sin estudio"));
+  if(ev)ch.push(`📌 ${ev} ${ev===1?"evaluación":"evaluaciones"}`);
+  if(en)ch.push(`📦 ${en} ${en===1?"entrega":"entregas"}`);
+  if(td)ch.push(`📝 ${td} en tu lista`);
+  return `<div class="midia" aria-label="Mi día">${ch.map(c=>`<span>${c}</span>`).join("")}</div>`;
+}
+setInterval(()=>{const v=$("view-horario");if(v&&!v.hidden)renderHorario()},60000);
 function renderHorario(){
   const hoyBox=$("horHoy");if(!hoyBox)return;
   if(!hLoaded){hoyBox.innerHTML=`<div class="small">Cargando tu horario…</div>`}
@@ -1911,10 +1947,12 @@ function renderHorario(){
     else{
       const curIdx=cl.findIndex(h=>now>=toMin(h.inicio)&&now<(h.fin?toMin(h.fin):toMin(h.inicio)+90));
       const nextIdx=curIdx<0?cl.findIndex(h=>toMin(h.inicio)>now):-1;
-      const sub=curIdx>=0?`Ahora: ${esc(cl[curIdx].materia)}`:nextIdx>=0?`Sigue: ${esc(cl[nextIdx].materia)} a las ${esc(cl[nextIdx].inicio)}`:"Ya terminaste las clases de hoy.";
-      hoyBox.innerHTML=head+`<p class="small" style="margin:0 0 4px">${sub}</p>`+cl.map((h,i)=>`<div class="hrow${i===curIdx?" now":""}" style="${cvars(h.materia)}"><span class="t">${esc(horasTxt(h))}</span><span><span class="m">${esc(h.materia)}</span>${h.lugar?`<br><span class="lu">${esc(h.lugar)}</span>`:""}</span>${i===curIdx?'<span class="tagn">ahora</span>':i===nextIdx?'<span class="tagn">sigue</span>':""}</div>`).join("");
+      const finDe=h=>h.fin?toMin(h.fin):toMin(h.inicio)+90;
+      const sub=curIdx>=0?`Ahora: ${esc(cl[curIdx].materia)} · termina ${faltaTxt(finDe(cl[curIdx])-now)}`:nextIdx>=0?`Sigue: ${esc(cl[nextIdx].materia)} a las ${esc(cl[nextIdx].inicio)} · ${faltaTxt(toMin(cl[nextIdx].inicio)-now)}`:"Ya terminaste las clases de hoy.";
+      hoyBox.innerHTML=head+`<p class="small" style="margin:0 0 4px">${sub}</p>`+cl.map((h,i)=>`<div class="hrow${i===curIdx?" now":""}" style="${cvars(h.materia)}"><span class="t">${esc(horasTxt(h))}</span><span><span class="m">${esc(h.materia)}</span>${tipoTag(h)}${h.lugar?`<br><span class="lu">${esc(h.lugar)}</span>`:""}</span>${i===curIdx?'<span class="tagn">ahora</span>':i===nextIdx?'<span class="tagn">sigue</span>':""}</div>`).join("");
     }
   }
+  if(hLoaded)hoyBox.insertAdjacentHTML("beforeend",miDiaHTML());
   if(!horWk){const d=DOW(TODAY);horWk=(d===0||d===6)?addDays(mondayOf(TODAY),7):mondayOf(TODAY)}
   const sieteSem=horario.some(h=>Number(h.dia)===0||Number(h.dia)===6);
   const cols=sieteSem?7:5,dias=ORDEN_DIAS.slice(0,cols);
@@ -1946,6 +1984,7 @@ function horFill(h){
   $("hLugar").value=h?h.lugar||"":"";
   $("hDesde").value=h?h.desde||"":"";
   $("hHasta").value=h?h.hasta||"":"";
+  if($("hKind"))$("hKind").value=h&&h.tipo?h.tipo:"clase";
   for(const el of document.querySelectorAll("#hDias input"))el.checked=h?Number(el.value)===Number(h.dia):false;
   $("horFormTit").textContent=h?"✏️ Editar clase":"➕ Agregar clase";
   const hd=$("horDet");if(hd&&h)hd.open=true;
@@ -1957,6 +1996,11 @@ function horFill(h){
 
 /* ---------- resúmenes y apuntes ---------- */
 let resumenes=[],rLoaded=false,rOpen=null,rStep=0,rPlay=true,rInt=null,rQ="",rMat="todas";
+/* favoritos y ultima vez que abriste cada resumen: aparte del resumen, para no pisar el material */
+let resmeta={};
+const RM=id=>resmeta[id]||{};
+function rmSet(id,patch){const nv={...RM(id),...patch};resmeta[id]=nv;if(db)db.collection("resmeta").doc(id).set(nv).catch(()=>{})}
+const haceTxt=k=>{if(!k)return"sin abrir";const d=diff(k,TODAY);return d<=0?"visto hoy":d===1?"visto ayer":`visto hace ${d} días`};
 const tok=c=>COLORS.includes(c)?`--cc:var(--${c});--cs:var(--${c}s)`:`--cc:var(--ink);--cs:var(--bg)`;
 const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 function sceneSVG(s){
@@ -2019,7 +2063,8 @@ function readerHTML(r){
   const tags=[r.tema,...(Array.isArray(r.tags)?r.tags:[])].filter(Boolean);
   let h=`<button class="volver" data-rback><i>←</i> Volver</button>
   <div class="nhead"><div><h2 style="margin:0">${esc(r.titulo||"Resumen")}</h2><p class="small" style="margin:3px 0 0">${esc(r.materia||"")}${r.fuente?" · "+esc(r.fuente):""}</p></div></div>
-  ${tags.length?`<div class="rtags" style="${cvars(r.materia)}">${tags.map(t=>`<span class="rtag">${esc(t)}</span>`).join("")}</div>`:""}`;
+  ${tags.length?`<div class="rtags" style="${cvars(r.materia)}">${tags.map(t=>`<span class="rtag">${esc(t)}</span>`).join("")}</div>`:""}
+  <div class="racts"><button class="pill" data-rstudy="${esc(r.id)}">▶ Estudiar este tema</button><button class="pill${RM(r.id).fav?" on":""}" data-rfav="${esc(r.id)}" aria-pressed="${RM(r.id).fav?"true":"false"}">${RM(r.id).fav?"★ En favoritos":"☆ Favorito"}</button></div>`;
   if(malo){
     h+=`<div class="status">Este resumen se guardó mal en este aparato: en vez del apunte se copió la app entera. Lo estoy recuperando ahora. Si sigue igual, toca el botón y vuelve a abrirlo con internet.<br><br><button class="pill" data-rfix="${esc(r.id)}">Recuperar este resumen</button></div>`;
   }
@@ -2061,17 +2106,19 @@ function renderRes(){
   }
   clearInterval(rInt);rInt=null;
   const mats=[...new Set(resumenes.map(r=>r.materia).filter(Boolean))].sort();
-  if(rMat!=="todas"&&rMat!=="Sin materia"&&!mats.includes(rMat))rMat="todas";
+  const favs=resumenes.filter(r=>RM(r.id).fav);
+  if(rMat==="★"&&!favs.length)rMat="todas";
+  if(rMat!=="todas"&&rMat!=="Sin materia"&&rMat!=="★"&&!mats.includes(rMat))rMat="todas";
   const q=norm(rQ);
-  const list=resumenes.filter(r=>(rMat==="todas"||r.materia===rMat||(rMat==="Sin materia"&&!r.materia))&&(!q||norm([r.titulo,r.materia,r.tema,(r.tags||[]).join(" "),Array.isArray(r.resumen)?r.resumen.join(" "):r.resumen,(r.pasos||[]).map(p=>p.t).join(" "),r.highyield].join(" ")).includes(q)))
+  const list=resumenes.filter(r=>(rMat==="todas"||r.materia===rMat||(rMat==="Sin materia"&&!r.materia)||(rMat==="★"&&RM(r.id).fav))&&(!q||norm([r.titulo,r.materia,r.tema,(r.tags||[]).join(" "),Array.isArray(r.resumen)?r.resumen.join(" "):r.resumen,(r.pasos||[]).map(p=>p.t).join(" "),r.highyield].join(" ")).includes(q)))
     .sort((a,b)=>String(a.materia).localeCompare(String(b.materia))||String(a.titulo).localeCompare(String(b.titulo)));
   const carpetas=rMat==="todas"&&!q;
   box.innerHTML=`<div class="rsearch"><input id="rQ" type="search" placeholder="Buscar en todos tus resúmenes…" value="${esc(rQ)}" aria-label="Buscar"></div>
   ${carpetas?"":`<button class="volver" data-rmat="todas"><i>←</i> Volver</button>`}
-  ${carpetas?`<div class="fold">${mats.map(m=>{const n=resumenes.filter(r=>r.materia===m).length;
+  ${carpetas?`<div class="fold">${favs.length?`<button class="foldc rfavf" data-rmat="★"><b>★ Favoritos</b><span class="sub">${favs.length} ${favs.length===1?"resumen":"resúmenes"}</span></button>`:""}${mats.map(m=>{const n=resumenes.filter(r=>r.materia===m).length;
      return `<button class="foldc" style="${cvars(m)}" data-rmat="${esc(m)}"><b>${esc(m)}</b><span class="sub">${n} ${n===1?"resumen":"resúmenes"}</span></button>`}).join("")}</div>
    ${resumenes.some(r=>!r.materia)?`<div class="fold" style="margin-top:14px"><button class="foldc" data-rmat="Sin materia"><b>Sin materia</b><span class="sub">${resumenes.filter(r=>!r.materia).length} apuntes</span></button></div>`:""}`:
-  list.length?`<div class="rlist">${list.map(r=>`<button class="rcard" style="${cvars(r.materia)}" data-ropen="${esc(r.id)}"><span><b>${esc(r.titulo||"Sin título")}</b><span class="rmeta">${esc(r.materia||"")}${r.tema?" · "+esc(r.tema):""}${r.fecha?" · "+esc(r.fecha):""}</span></span><span class="rkind">${r.html?"interactivo":Array.isArray(r.pasos)&&r.pasos.length?"animado":"apunte"}</span></button>`).join("")}</div>`
+  list.length?`<div class="rlist">${list.map(r=>`<button class="rcard" style="${cvars(r.materia)}" data-ropen="${esc(r.id)}"><span><b>${RM(r.id).fav?"★ ":""}${esc(r.titulo||"Sin título")}</b><span class="rmeta">${esc(r.materia||"")}${r.tema?" · "+esc(r.tema):""} · ${haceTxt(RM(r.id).visto)}</span></span><span class="rkind">${r.html?"interactivo":Array.isArray(r.pasos)&&r.pasos.length?"animado":"apunte"}</span></button>`).join("")}</div>`
     :`<div class="status">${resumenes.length?"Nada coincide con esa búsqueda.":"Todavía no hay resúmenes. Súbeme un apunte, una foto o un PDF en el chat y te lo dejo aquí, con su versión animada si el tema es un proceso."}</div>`}
   <details class="tip"><summary style="cursor:pointer;font-weight:700">Agregar un apunte a mano</summary>
     <form id="rForm" style="margin-top:10px">
@@ -2097,7 +2144,7 @@ $("horForm").addEventListener("submit",async ev=>{
   if(!db){$("hMsg").textContent="Esta vista no puede guardar. Ábrela con tu cuenta.";return}
   const dias=[...document.querySelectorAll("#hDias input:checked")].map(x=>Number(x.value));
   if(!dias.length){$("hMsg").textContent="Elige al menos un día.";return}
-  const base={materia:$("hMateria").value.trim(),inicio:$("hIni").value,fin:$("hFin").value||"",lugar:$("hLugar").value.trim(),desde:$("hDesde").value||"",hasta:$("hHasta").value||""};
+  const base={materia:$("hMateria").value.trim(),inicio:$("hIni").value,fin:$("hFin").value||"",lugar:$("hLugar").value.trim(),desde:$("hDesde").value||"",hasta:$("hHasta").value||"",tipo:($("hKind")&&$("hKind").value)||"clase"};
   const was=hEdit;$("hSubmit").disabled=true;$("hMsg").textContent="Guardando…";
   try{
     if(was){await db.collection("horario").doc(was).set({...base,dia:dias[0]});for(const d of dias.slice(1))await db.collection("horario").add({...base,dia:d})}
@@ -2113,7 +2160,9 @@ $("horSeed").addEventListener("click",async e=>{
   try{for(const d in S)for(const c of S[d])await db.collection("horario").add({dia:Number(d),inicio:c[0],fin:hhmm(toMin(c[0])+110),materia:c[1],lugar:"",desde:"",hasta:""})}catch(_){}
 });
 $("resBody").addEventListener("click",async e=>{
-  const o=e.target.closest("[data-ropen]");if(o){rOpen=o.dataset.ropen;rStep=0;rPlay=true;renderRes();return}
+  const o=e.target.closest("[data-ropen]");if(o){rOpen=o.dataset.ropen;rStep=0;rPlay=true;rmSet(rOpen,{visto:TODAY});renderRes();return}
+  const fv=e.target.closest("[data-rfav]");if(fv){const id=fv.dataset.rfav,on=!RM(id).fav;rmSet(id,{fav:on});fv.classList.toggle("on",on);fv.setAttribute("aria-pressed",on);fv.textContent=on?"★ En favoritos":"☆ Favorito";return}
+  const sd=e.target.closest("[data-rstudy]");if(sd){const r=resumenes.find(x=>x.id===sd.dataset.rstudy);if(r){rmSet(r.id,{visto:TODAY});startPomo("Resumen: "+(r.titulo||"tema"),50);sd.textContent="⏱ Estudiando…"}return}
   if(e.target.closest("[data-rback]")){rOpen=null;renderRes();return}
   if(e.target.closest("[data-rfull]")){const fr=$("rFrame");if(fr){if(document.fullscreenElement)document.exitFullscreen();else if(fr.requestFullscreen)fr.requestFullscreen().catch(()=>{})}return}
   const m=e.target.closest("[data-rmat]");if(m){rMat=m.dataset.rmat;renderRes();return}
@@ -2622,6 +2671,7 @@ renderAll();tick();
   sub("progreso",m=>{prog=m;if(loaded)renderAll()});
   sub("dias",m=>{dias=m;renderProgress()});
   sub("todo",m=>{todos=m;if(loaded)renderTodo()});
+  sub("resmeta",m=>{resmeta=m;if(!rOpen)renderRes()});
   sub("ajustes",m=>{ajustes=m.general||{};aplicaEstilo();if(AJ)renderAjustes();const c=Number(ajustes.cap);if(c>0){cap=c;try{localStorage.setItem("cap",c)}catch(_){}}if(loaded)renderAll()});
   sub("srs",m=>{srs=m;buildCards(true)});
   db.collection("tarjetas").onSnapshot(snap=>{cLoaded=true;cards=snap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.q&&c.a);buildCards(true)},()=>{cLoaded=true;renderCards()});
