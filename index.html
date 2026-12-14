@@ -232,6 +232,20 @@ body.enfoco{overflow:hidden}
 .cihab{display:flex;flex-wrap:wrap;gap:6px}.cihab span{background:var(--bg);border-radius:99px;padding:4px 10px;font-size:.82rem}
 .cipend{margin:0 0 8px;padding-left:20px}.cipend small{color:var(--muted)}
 .cil{display:grid;gap:4px;font-weight:700;font-size:.86rem;margin-bottom:8px}.cil textarea{font:inherit;font-weight:400}
+.dbtn{margin-left:8px;font:800 .8rem var(--body);border:0;border-radius:99px;padding:4px 12px;background:#fff;color:#4a3f7a;cursor:pointer}
+.exam .simt,.exres h3{color:var(--ta,var(--hot))}
+#exTime{font-family:var(--display);font-weight:800;font-size:1.05rem}#exTime.poco{color:var(--hot);animation:kkLatir 1s ease-in-out infinite}
+.exdots{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px}.exdots button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 .75rem var(--body);cursor:pointer}
+.exdots button.r{background:var(--cs,var(--ts));border-color:var(--cc,var(--ta))}.exdots button.cur{border:2.5px solid var(--ink)}
+.qopt.sel{border-color:var(--cc,var(--ink))!important;background:var(--cs,var(--ts))!important;font-weight:800}
+.exnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.exres{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:18px;text-align:center}
+.exres.ok{border-color:var(--ok);background:linear-gradient(170deg,var(--oks),var(--surface) 45%)}.exres.no{border-color:var(--warn);background:linear-gradient(170deg,var(--warns),var(--surface) 45%)}
+.exn{display:inline-flex;align-items:baseline;gap:2px;font-family:var(--display)}.exn b{font-size:3.6rem;line-height:1}.exn span{font-size:1.2rem;color:var(--muted)}
+.exres.ok .exn b{color:var(--ok)}.exres.no .exn b{color:var(--warn)}
+.exrev{display:grid;gap:8px;text-align:left;margin-top:12px}.exq{border-radius:12px;padding:8px 12px;background:var(--bg);border-left:5px solid var(--ok);display:grid;gap:2px;font-size:.88rem}
+.exq.no{border-left-color:var(--hot)}.exq span{color:var(--muted)}.exq .exa{color:var(--ok);font-weight:700}.exq em{font-size:.8rem;color:var(--muted)}
+.exlast{font-size:.75rem;font-weight:800;border-radius:99px;padding:2px 9px}.exlast.ok{background:var(--oks);color:var(--ok)}.exlast.no{background:var(--warns);color:var(--warn)}
 .evseg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .apform{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}.apform textarea{font:inherit;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink);resize:vertical}
 .aprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.aprow input{flex:1;min-width:140px}
@@ -1340,7 +1354,7 @@ function renderToday(){
   const t=plan[TODAY];
   if(!loaded){$("todayNext").textContent=dbErr||"Cargando tus evaluaciones…";$("countBox").innerHTML="";return}
   const pend=t?t.blocks.filter(b=>b.kind!=="eval"&&!(b.kind==="learn"?b.topics.every(x=>P(b.ev.id,x).aprendido):done[b.id])).reduce((m,b)=>m+b.min,0):0;
-  $("todayNext").textContent=t&&t.load?(pend?`Te quedan ${nPom(pend)} ${nPom(pend)==="1"?"pomodoro":"pomodoros"} hoy (≈ ${fmtMin(withBreaks(pend))} con descansos)`:"¡Terminaste lo de hoy! Descansa y duerme bien")+`${cards.filter(isDue).length?` y ${cards.filter(isDue).length} tarjetas`:""}. Tienes ${events.filter(upcoming).length} ${events.filter(upcoming).length===1?"evaluación":"evaluaciones"} por delante.`:next?(findeLibre()&&esFinde(TODAY)?"Día libre: hoy toca descansar, mañana seguimos.":"Hoy no tienes bloques asignados."):"Aún no hay evaluaciones. Escríbeme en el chat o agrégalas en Evaluaciones.";
+  $("todayNext").textContent=t&&t.load?(pend?`Te quedan ${nPom(pend)} ${nPom(pend)==="1"?"pomodoro":"pomodoros"} hoy (≈ ${fmtMin(withBreaks(pend))} con descansos)`:"¡Terminaste lo de hoy! Descansa y duerme bien")+`${dueHoy()?` y ${dueHoy()} tarjetas`:""}. Tienes ${events.filter(upcoming).length} ${events.filter(upcoming).length===1?"evaluación":"evaluaciones"} por delante.`:next?(findeLibre()&&esFinde(TODAY)?"Día libre: hoy toca descansar, mañana seguimos.":"Hoy no tienes bloques asignados."):"Aún no hay evaluaciones. Escríbeme en el chat o agrégalas en Evaluaciones.";
   if(next){const n=diff(TODAY,next.fecha);$("countBox").innerHTML=`<b style="${cvars(next.materia)};color:var(--cc)">${n===0?"Hoy":n}</b><span>${n===0?"":n===1?"día para ":"días para "}${esc(next.titulo)}</span>`}
   else $("countBox").innerHTML="";
 }
@@ -1502,12 +1516,13 @@ function toast(t){let el=$("kkToast");if(!el){el=document.createElement("div");e
 /* ---- ¿que estudio ahora? ---- */
 let AHORA=false;
 function sugerencias(){const S=[];
-  if(ajustes.dormir){const d=minHasta(ajustes.dormir);if(d<=30&&d>-180)S.push({e:"🌙",t:"Descansar",d:"Ya es casi tu hora de dormir. Lo mejor que puedes hacer ahora es cerrar el día.",b:""})}
+  if(ajustes.dormir){const d=minHasta(ajustes.dormir);if(d<=30&&d>-180)S.push({e:"🌙",t:"Descansar",d:"Ya es casi tu hora de dormir. Lo mejor que puedes hacer ahora es cerrar el día.",b:""});
+    else if(d<=75&&d>30)S.push({e:"🌙",t:"5 tarjetas antes de dormir",d:"Lo que repasas antes de dormir se fija mejor. Son 3 minutos, ni una más.",b:`<button class="btn" data-noche="1" data-ahclose="1">Empezar</button>`})}
   const t=plan[TODAY];
   const pend=t?t.blocks.filter(b=>b.kind!=="eval"&&b.kind!=="task"&&!(b.kind==="learn"?b.topics.every(x=>P(b.ev.id,x).aprendido):done[b.id])):[];
   if(pend.length){const b=pend[0],tt=b.topics&&b.topics.length?b.topics.join(", "):b.ev.titulo;
     S.push({e:"🍅",t:tt,d:`Lo siguiente de tu plan de hoy (${b.ev.materia}). ${pend.length>1?`Después te quedan ${pend.length-1} más.`:"Es lo último del día."}`,b:`<button class="btn" data-play="${esc(b.id)}" data-label="${esc(tt)}" data-min="${b.min}" data-mat="${esc(b.ev.materia||"")}" data-ahclose="1">▶ Empezar</button>`})}
-  const due=cards.filter(isDue).length;
+  const due=dueHoy();
   if(due)S.push({e:"🗂",t:`${due} tarjetas para hoy`,d:`Unos ${Math.max(5,Math.round(due*0.4))} min. Lo que repasas hoy no se te olvida mañana.`,b:`<button class="btn" data-ahgo="cards" data-ahclose="1">Repasar</button>`});
   const prox=events.filter(upcoming).sort((a,b)=>a.fecha.localeCompare(b.fecha)).find(e=>diff(TODAY,e.fecha)<=7&&(()=>{const p=simPool(e);return p.cs.length+p.bs.length>=4})());
   if(prox)S.push({e:"🎯",t:`Simulacro: ${prox.titulo}`,d:`Es ${diff(TODAY,prox.fecha)===0?"hoy":diff(TODAY,prox.fecha)===1?"mañana":"en "+diff(TODAY,prox.fecha)+" días"}. 15 preguntas para ver qué te falta.`,b:`<button class="btn" data-sim="${esc(prox.id)}" data-ahclose="1">Hacer simulacro</button>`});
@@ -1560,15 +1575,19 @@ document.addEventListener("change",async e=>{const i=e.target.closest("input[dat
 function minHasta(hm){const n=new Date(),[h,m]=hm.split(":").map(Number);let d=h*60+m-(n.getHours()*60+n.getMinutes());if(d<-240)d+=1440;return d}
 function renderDormir(){
   const el=$("dormirBar");const hm=ajustes.dormir;
-  let txt="";if(hm){const d=minHasta(hm);if(d<=30&&d>0)txt=`🌙 En ${d} min es tu hora de dormir. Ve cerrando lo que estás haciendo.`;else if(d<=0&&d>-120)txt=`🌙 Ya es tu hora de dormir. Mañana seguimos, descansar también es estudiar.`}
-  if(!el)return;el.hidden=!txt;el.textContent=txt;
+  let txt="",noche=false;if(hm){const d=minHasta(hm);if(d<=75&&d>30&&!nocheHecha()){noche=true;txt="🌙 Antes de dormir: 5 tarjetas rápidas y listo."}else if(d<=30&&d>0)txt=`🌙 En ${d} min es tu hora de dormir. Ve cerrando lo que estás haciendo.`;else if(d<=0&&d>-120)txt=`🌙 Ya es tu hora de dormir. Mañana seguimos, descansar también es estudiar.`}
+  if(!el)return;el.hidden=!txt;el.innerHTML=esc(txt)+(noche?` <button class="dbtn" data-noche="1">Repasar 5</button>`:"");
 }
+const nocheHecha=()=>{try{return localStorage.getItem("noche")===TODAY}catch(_){return false}};
+document.addEventListener("click",e=>{if(!e.target.closest("[data-noche]"))return;try{localStorage.setItem("noche",TODAY)}catch(_){}
+  irTab("cards");Q=null;fSet="noche";fView="study";buildCards();renderDormir()});
 function revisarDormir(){
   const hm=ajustes.dormir;renderDormir();if(!hm)return;
   const d=minHasta(hm);let f="";try{f=localStorage.getItem("dormirAv")||""}catch(_){}
   const send=(tag,t,b)=>{if(f.includes(TODAY+tag))return;try{localStorage.setItem("dormirAv",TODAY+tag+(f.startsWith(TODAY)?f.slice(10):""))}catch(_){}
     try{if(Notification.permission==="granted")new Notification(t,{body:b,icon:"./icon-192.png",tag:"kuky-dormir"})}catch(_){}};
-  if(d<=30&&d>25)send("a","🌙 En media hora a dormir","Ve cerrando: guarda lo que estás haciendo y deja el celular.");
+  if(d<=60&&d>55&&!nocheHecha())send("n","🌙 5 tarjetas antes de dormir","3 minutitos y lo que repases se fija mientras duermes.");
+  else if(d<=30&&d>25)send("a","🌙 En media hora a dormir","Ve cerrando: guarda lo que estás haciendo y deja el celular.");
   else if(d<=0&&d>-10)send("b","🌙 Hora de dormir","Dormir 8 horas también es estudiar. ¡Buenas noches!");
 }
 setInterval(revisarDormir,60000);
@@ -1618,7 +1637,7 @@ function renderEvals(){
   const row=(e,isPast)=>{const n=diff(TODAY,e.fecha);const temas=Array.isArray(e.temas)?e.temas:[];
     const urg=isPast?"":n<=2?" urg3":n<=7?" urg2":n<=14?" urg1":"";
     const ub=isPast?"":n===0?"¡Es hoy!":n===1?"¡Mañana!":n<=2?"Pasado mañana":n<=7?"Esta semana":n<=14?"En dos semanas":"";
-    return `<div class="p${isPast?" pastp":""}${e.hecho?" hechop":""}${urg}" style="${cvars(e.materia)}">${ub?`<span class="urgb">${ub}</span>`:""}<b class="n">${isPast?(e.hecho?"✓":"·"):n===0?"Hoy":n}${!isPast&&n>0?`<small>${n===1?"día":"días"}</small>`:""}</b><div style="min-width:0"><b>${esc(e.titulo)}</b>${e.prioridad==="maxima"?'<span class="badge">prioridad máxima</span>':e.prioridad==="alta"?'<span class="badge">repaso a fondo</span>':""}<small>${esc(TIPO[e.tipo]||"")} · ${esc(e.materia)}${temas.length?" · "+temas.length+" temas":""}${e.horas?" · "+String(e.horas).replace(".",",")+" h de estudio":""}</small>${temas.length?`<small>${esc(temas.join(" · "))}</small>`:""}<div class="acts" style="justify-content:flex-start;align-items:center;gap:12px">${!isPast&&n<=21&&(()=>{const p=simPool(e);return p.cs.length+p.bs.length>=4})()?`<button class="pill simb" data-sim="${esc(e.id)}">🎯 Simulacro</button>`:""}${isPast?`<label class="chk"><input type="checkbox" data-hecho="${esc(e.id)}" ${e.hecho?"checked":""}>Hecha</label>`:""}${pending===e.id?`<button class="linkbtn danger" data-del="${esc(e.id)}">Sí, borrar</button><button class="linkbtn" data-cancel="1">Cancelar</button>`:`<button class="linkbtn" data-ask="${esc(e.id)}">Borrar</button>`}</div></div><span class="when">${shortDate(e.fecha)}${e.hora?" · "+esc(e.hora):""}</span></div>`};
+    return `<div class="p${isPast?" pastp":""}${e.hecho?" hechop":""}${urg}" style="${cvars(e.materia)}">${ub?`<span class="urgb">${ub}</span>`:""}<b class="n">${isPast?(e.hecho?"✓":"·"):n===0?"Hoy":n}${!isPast&&n>0?`<small>${n===1?"día":"días"}</small>`:""}</b><div style="min-width:0"><b>${esc(e.titulo)}</b>${e.prioridad==="maxima"?'<span class="badge">prioridad máxima</span>':e.prioridad==="alta"?'<span class="badge">repaso a fondo</span>':""}<small>${esc(TIPO[e.tipo]||"")} · ${esc(e.materia)}${temas.length?" · "+temas.length+" temas":""}${e.horas?" · "+String(e.horas).replace(".",",")+" h de estudio":""}</small>${temas.length?`<small>${esc(temas.join(" · "))}</small>`:""}<div class="acts" style="justify-content:flex-start;align-items:center;gap:12px">${!isPast&&n<=21&&(()=>{const p=simPool(e);return p.cs.length+p.bs.length>=4})()?`<button class="pill simb" data-sim="${esc(e.id)}">🎯 Simulacro</button><button class="pill simb" data-exam="${esc(e.id)}">⏱ Modo examen</button>${ultExamen(e.id)?`<span class="exlast ${ultExamen(e.id).nota>=51?"ok":"no"}">Último: ${ultExamen(e.id).nota}/100</span>`:""}`:""}${isPast?`<label class="chk"><input type="checkbox" data-hecho="${esc(e.id)}" ${e.hecho?"checked":""}>Hecha</label>`:""}${pending===e.id?`<button class="linkbtn danger" data-del="${esc(e.id)}">Sí, borrar</button><button class="linkbtn" data-cancel="1">Cancelar</button>`:`<button class="linkbtn" data-ask="${esc(e.id)}">Borrar</button>`}</div></div><span class="when">${shortDate(e.fecha)}${e.hora?" · "+esc(e.hora):""}</span></div>`};
   $("evList").innerHTML=(up.length?`<h2>Por delante</h2>`+up.map(e=>row(e,false)).join(""):`<div class="status">Todavía no hay evaluaciones por delante.</div>`)+(past.length?`<h2 style="margin-top:10px">Ya pasaron</h2><div class="cleanbar"><span class="small">Marca con el tick las que ya hiciste y bórralas juntas.</span>${past.some(e=>e.hecho)?(pending==="__hechas"?`<button class="linkbtn danger" data-delhechas="1">Sí, borrar ${past.filter(e=>e.hecho).length}</button><button class="linkbtn" data-cancel="1">Cancelar</button>`:`<button class="linkbtn" data-ask="__hechas">Borrar las hechas</button>`):""}</div>`+past.map(e=>row(e,true)).join(""):"");
 }
 let pending=null;
@@ -1751,6 +1770,9 @@ let cards=[],cLoaded=false,fSet="hoy",fList=[],fI=0,fShown=false,Q=null,fView="f
 const LADDER=[1,3,7,15,30];
 const isDue=c=>{const st=srs[c.id];return !st||!st.due||st.due<=TODAY};
 const deckOf=c=>c.mazo||c.materia||"Tarjetas";
+/* tope diario: nunca te pide 300 de golpe. Primero las que ya viste, despues nuevas, hasta el tope */
+const topeHoy=()=>Number(ajustes.tope)||30;
+function dueHoy(){let rev=0,nue=0;for(const c of cards)if(isDue(c)){if(srs[c.id])rev++;else nue++}return Math.min(topeHoy(),rev+nue)}
 const matOf=c=>c.materia||c.mazo||"Tarjetas";
 const temaOf=c=>c.mazo||c.tema||"General";
 const temaLbl=t=>String(t).split(" · ").pop();
@@ -1767,7 +1789,9 @@ const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()
 function buildCards(keep){
   const sorted=cards.slice().sort((a,b)=>String(a.mazo).localeCompare(String(b.mazo))||(Number(a.orden)||0)-(Number(b.orden)||0));
   const cur=fList[fI]&&fList[fI].id;
-  if(fSet==="hoy"){const due=sorted.filter(isDue);fList=[...due.filter(c=>srs[c.id]),...due.filter(c=>!srs[c.id])]}
+  if(fSet==="hoy"){const due=sorted.filter(isDue);fList=[...due.filter(c=>srs[c.id]),...due.filter(c=>!srs[c.id])].slice(0,topeHoy())}
+  else if(fSet==="noche"){const due=sorted.filter(c=>srs[c.id]&&isDue(c)),fal=sorted.filter(c=>srs[c.id]&&srs[c.id].int===0),vis=sorted.filter(c=>srs[c.id]);
+    const pool=[...due,...fal,...shuffle(vis.slice())];const seen=new Set();fList=pool.filter(c=>!seen.has(c.id)&&seen.add(c.id)).slice(0,5);if(!fList.length)fList=shuffle(sorted.slice()).slice(0,5)}
   else if(fSet.startsWith("m:")){const m=fSet.slice(2);fList=sorted.filter(c=>matOf(c)===m)}
   else if(fSet.startsWith("t:")){const[m,t]=fSet.slice(2).split("|");fList=sorted.filter(c=>matOf(c)===m&&temaOf(c)===t)}
   else fList=sorted.filter(c=>fSet==="all"||(fSet==="fail"?srs[c.id]&&srs[c.id].int===0:deckOf(c)===fSet));
@@ -1783,11 +1807,11 @@ function foldHTML(){
     const todas=[].concat(...temas.map(t=>g.get(t))),hoy=todas.filter(isDue).length;
     return `<div class="foldc" style="${cvars(m)}">
       <b>${esc(m)}</b>
-      <span class="sub">${temas.length} ${temas.length===1?"tema":"temas"} · ${todas.length} ${todas.length===1?"tarjeta":"tarjetas"}${hoy?` · ${hoy} para hoy`:""}</span>
+      <span class="sub">${temas.length} ${temas.length===1?"tema":"temas"} · ${todas.length} ${todas.length===1?"tarjeta":"tarjetas"}${hoy?` · ${hoy} por ver`:""}</span>
       <div class="temas">${temas.map(t=>{
         const cs=g.get(t),d=cs.filter(isDue).length,key=m+"|"+t;
         return `<div class="temarow">
-          <span class="tn"><b>${esc(temaLbl(t))}</b><span>${cs.length} ${cs.length===1?"tarjeta":"tarjetas"}${d?` · ${d} para hoy`:" · al día"}</span></span>
+          <span class="tn"><b>${esc(temaLbl(t))}</b><span>${cs.length} ${cs.length===1?"tarjeta":"tarjetas"}${d?` · ${d} por ver`:" · al día"}</span></span>
           <button class="gobtn" data-fstudy="t:${esc(key)}">Iniciar estudio</button>
           ${delAsk==="t:"+key
             ? `<button class="icobtn" data-tdel="${esc(key)}" title="Confirmar">Sí, borrar ${cs.length}</button><button class="pill" data-dcancel="1">No</button>`
@@ -1797,7 +1821,7 @@ function foldHTML(){
     </div>`}).join("")}</div>`;
 }
 function renderCards(){
-  const ds=decks(),nDue=cards.filter(isDue).length,nFail=cards.filter(c=>srs[c.id]&&srs[c.id].int===0).length;
+  const ds=decks(),nDue=dueHoy(),nFail=cards.filter(c=>srs[c.id]&&srs[c.id].int===0).length;
   const body=$("fBody");
   if(!cLoaded){$("fFilters").innerHTML="";body.innerHTML=`<div class="status">${esc(dbErr||"Cargando tus tarjetas…")}</div>`;return}
   if(!cards.length){$("fFilters").innerHTML="";body.innerHTML=`<div class="status">Todavía no hay tarjetas. Súbeme tu documento en el chat con las instrucciones y armo el mazo aquí.</div>`;return}
@@ -1848,6 +1872,7 @@ function startQuiz(n){
   Q={qs,i:0,ok:0,fail:[],start:Date.now(),picked:null,deck,end:null};renderCards();
 }
 function renderQuiz(){
+  if(Q&&Q.exam)return renderExam();
   const body=$("fBody"),t=Math.round(((Q.end||Date.now())-Q.start)/1000),clock=`${Math.floor(t/60)}:${pad(t%60)}`;
   if(Q.i>=Q.qs.length){const pct=Math.round(Q.ok/Q.qs.length*100);
     body.innerHTML=`<div class="gcard" style="--cc:var(--d1)"><h3>${pct>=80?"¡Excelente!":pct>=51?"¡Bien, vas aprobando!":"A repasar un poquito más"}</h3><div class="quizscore"><b>${Q.ok}/${Q.qs.length}</b><span>${pct} % · ${clock}</span></div>${Q.fail.length?`<p class="small" style="margin:0">Estas quedaron en "Falladas" y te vuelven a salir hoy:</p><ul class="qfail">${Q.fail.map(c=>`<li><b>${esc(c.q)}</b><br>${esc(c.a)}</li>`).join("")}</ul>`:`<p class="small" style="margin:0">No fallaste ninguna. 🎉</p>`}<div style="display:flex;gap:8px;flex-wrap:wrap">${Q.simId?`<button class="btn" data-sim="${esc(Q.simId)}">Otro simulacro</button>`:`<button class="btn" data-quiz="${Q.qs.length}">Otro quiz</button>`}<button class="pill" data-quizend="1">Volver a las tarjetas</button></div></div>`;return}
@@ -2345,14 +2370,44 @@ function simPool(e){
   const cs=cards.filter(c=>ok([matOf(c),deckOf(c),c.tema].join(" ")));
   const bs=(typeof banco!=="undefined"?banco:[]).filter(q=>ok([q.materia,q.tema].join(" "))||(sN&&String(q.id).startsWith("q-niv-s"+sN)));
   return{cs,bs}}
-function startSim(id){
+function startSim(id,exam){
   const e=events.find(x=>x.id===id);if(!e)return;const {cs,bs}=simPool(e);
   const qs=shuffle(bs.slice()).slice(0,8).map(q=>({c:{q:q.q,a:q.ops[q.ok],nota:q.exp,tema:q.tema,materia:q.materia},opts:q.ops.slice()}));
   for(const c of shuffle(cs.slice())){if(qs.length>=15)break;
     const opts=[];for(const x of shuffle(cs.filter(x=>x.a!==c.a).concat(shuffle(cards.filter(x=>x.a!==c.a)).slice(0,6)))){if(opts.length>=3)break;if(!opts.includes(x.a))opts.push(x.a)}
     if(opts.length<3)continue;qs.push({c,opts:shuffle([c.a,...opts])})}
   if(qs.length<4)return false;
-  irTab("cards");Q={qs:shuffle(qs),i:0,ok:0,fail:[],start:Date.now(),picked:null,deck:null,end:null,sim:e.titulo,simId:e.id};renderCards();return true}
+  irTab("cards");Q={qs:shuffle(qs),i:0,ok:0,fail:[],start:Date.now(),picked:null,deck:null,end:null,sim:e.titulo,simId:e.id};
+  if(exam){Q.exam=true;Q.ans=[];Q.lim=Q.qs.length*90}
+  renderCards();window.scrollTo({top:0});return true}
+let examenes={};
+const ultExamen=id=>Object.values(examenes).filter(x=>x.ev===id).sort((a,b)=>String(b.t).localeCompare(String(a.t)))[0];
+function examEntregar(){if(!Q||!Q.exam||Q.end)return;Q.end=Date.now();let ok=0;
+  Q.qs.forEach((q,i)=>{if(Q.ans[i]!=null&&q.opts[Q.ans[i]]===q.c.a)ok++;else{Q.fail.push(q.c);if(q.c.id&&cards.some(x=>x.id===q.c.id))saveSrs(q.c.id,{int:0,due:addDays(TODAY,1),visto:TODAY})}});
+  Q.ok=ok;Q.nota=Math.round(ok/Q.qs.length*100);Q.i=Q.qs.length;bumpDay(0);
+  const id="ex-"+Date.now().toString(36),d={ev:Q.simId,titulo:Q.sim,nota:Q.nota,n:Q.qs.length,seg:Math.round((Q.end-Q.start)/1000),t:new Date().toISOString(),fecha:TODAY};
+  examenes[id]=d;if(db)db.collection("examenes").doc(id).set(d).catch(()=>{});
+  stAdd({examenes:1},"");renderQuiz();if(Q.nota>=51)fiesta()}
+function renderExam(){
+  const body=$("fBody"),rest=Math.max(0,Q.lim-Math.round((Date.now()-Q.start)/1000));
+  if(Q.end){const ap=Q.nota>=51,prev=Object.values(examenes).filter(x=>x.ev===Q.simId).sort((a,b)=>String(b.t).localeCompare(String(a.t)))[1];
+    body.innerHTML=`<div class="exres ${ap?"ok":"no"}"><div class="exn"><b>${Q.nota}</b><span>/100</span></div><h3>${Q.nota>=80?"¡Excelente! 🌟":ap?"¡Aprobado! 🎉":"Todavía no, pero ya sabes qué repasar 💪"}</h3>
+      <p class="small">${Q.ok} de ${Q.qs.length} correctas · ${Math.floor((Q.end-Q.start)/60000)} min${prev?` · la vez anterior: ${prev.nota}/100 ${Q.nota>prev.nota?"⬆️":Q.nota<prev.nota?"⬇️":""}`:""}</p>
+      <div class="exrev">${Q.qs.map((q,i)=>{const mi=Q.ans[i]!=null?q.opts[Q.ans[i]]:null,ok=mi===q.c.a;return `<div class="exq ${ok?"ok":"no"}"><b>${ok?"✓":"✗"} ${esc(q.c.q)}</b>${ok?"":`<span>Tu respuesta: ${esc(mi||"sin responder")}</span>`}<span class="exa">Correcta: ${esc(q.c.a)}</span>${!ok&&q.c.nota?`<em>${esc(q.c.nota)}</em>`:""}</div>`}).sort((a,b)=>(a.includes('exq ok')?1:0)-(b.includes('exq ok')?1:0)).join("")}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-exam="${esc(Q.simId)}">Otro examen</button><button class="pill" data-quizend="1">Volver a las tarjetas</button></div></div>`;return}
+  const q=Q.qs[Q.i],c=q.c,resp=Q.ans.filter(x=>x!=null).length;
+  body.innerHTML=`<div class="exam" style="${cvars(c.materia||c.mazo)}"><div class="simt">⏱ Modo examen · ${esc(Q.sim)}</div>
+    <div class="meter"><span>Pregunta ${Q.i+1} de ${Q.qs.length} · respondidas ${resp}</span><span id="exTime" class="${rest<120?"poco":""}">${pad(Math.floor(rest/60))}:${pad(rest%60)}</span></div>
+    <div class="exdots">${Q.qs.map((_,i)=>`<button class="${i===Q.i?"cur ":""}${Q.ans[i]!=null?"r":""}" data-exgo="${i}" aria-label="Pregunta ${i+1}">${i+1}</button>`).join("")}</div>
+    <div class="card" style="cursor:default;min-height:0"><span class="tag">${esc(c.tema||deckOf(c))}</span><div class="q">${esc(c.q)}</div><div class="qopts">${q.opts.map((o,j)=>`<button class="qopt${Q.ans[Q.i]===j?" sel":""}" data-expick="${j}">${esc(o)}</button>`).join("")}</div></div>
+    <div class="exnav"><button class="pill" data-exgo="${Q.i-1}" ${Q.i===0?"disabled":""}>← Anterior</button>${Q.i+1<Q.qs.length?`<button class="pill" data-exgo="${Q.i+1}">Siguiente →</button>`:""}<button class="btn" data-exend="1">${Q.confirm?(resp<Q.qs.length?`Te faltan ${Q.qs.length-resp}. ¿Entregar igual?`:"¿Seguro? Entregar"):"Entregar"}</button><button class="linkbtn" data-quizend="1">Salir sin entregar</button></div></div>`}
+document.addEventListener("click",e=>{
+  const ex=e.target.closest("[data-exam]");if(ex){if(startSim(ex.dataset.exam,true)===false){ex.textContent="Aún no hay material";ex.disabled=true}return}
+  if(!Q||!Q.exam||Q.end)return;
+  const pk=e.target.closest("[data-expick]");if(pk){Q.ans[Q.i]=Number(pk.dataset.expick);Q.confirm=false;if(Q.i+1<Q.qs.length)Q.i++;renderExam();return}
+  const g=e.target.closest("[data-exgo]");if(g){const i=Number(g.dataset.exgo);if(i>=0&&i<Q.qs.length){Q.i=i;Q.confirm=false;renderExam()}return}
+  if(e.target.closest("[data-exend]")){if(!Q.confirm){Q.confirm=true;renderExam()}else examEntregar()}});
+setInterval(()=>{if(Q&&Q.exam&&!Q.end){const rest=Q.lim-Math.round((Date.now()-Q.start)/1000);if(rest<=0){examEntregar();return}const el=$("exTime");if(el){el.textContent=pad(Math.floor(rest/60))+":"+pad(rest%60);el.classList.toggle("poco",rest<120)}}},1000);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sim]");if(!b)return;if(startSim(b.dataset.sim)===false){b.textContent="Aún no hay material para esta";b.disabled=true}});
 /* ---- busqueda global ---- */
 let BQ=null;
@@ -3048,6 +3103,7 @@ function renderAjustes(){
     <p class="setlbl">📚 Cómo estudias</p>
     <label class="setting" style="margin-bottom:6px"><input type="checkbox" data-finde ${findeLibre()?"checked":""}> Fines de semana libres</label>
     <label class="setting" style="margin-bottom:10px"><input type="checkbox" data-habito ${haceHabito()?"checked":""}> Un ratito de repaso los días que no toca nada</label>
+    <div class="setrow"><span class="small" style="font-weight:700">🗂 Tarjetas por día, como máximo</span><span class="seg">${[15,30,50].map(n=>`<button aria-pressed="${topeHoy()===n}" data-tope="${n}">${n}</button>`).join("")}</span></div>
     <div class="setrow"><span class="small" style="font-weight:700">🍅 Mi pomodoro</span><span class="seg">${Object.entries(POMOS).map(([k,[a,b]])=>`<button aria-pressed="${String(ajustes.pomo||"50")===k}" data-pomodur="${k}">${a}/${b}</button>`).join("")}</span></div>
     <label class="setting" style="margin-bottom:10px"><input type="checkbox" data-foco ${ajustes.foco!==false?"checked":""}> Al empezar un pomodoro, pantalla completa y sin distracciones</label>
     <p class="setlbl">⏰ Recordatorios</p>
@@ -3111,6 +3167,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-avoff]")){ajustes={...ajustes,aviso:""};saveAjustes();renderAjustes();setTimeout(()=>{const o=$("avOut");if(o)o.textContent="Recordatorio quitado."},0);return}
   const fd=e.target.closest("#ajDlg [data-finde]");
   if(fd){ajustes={...ajustes,finde:fd.checked};saveAjustes();if(fd.checked)findeADiaDeSemana();renderAll();renderAjustes();return}
+  const tp=e.target.closest("#ajDlg [data-tope]");
+  if(tp){ajustes={...ajustes,tope:Number(tp.dataset.tope)};saveAjustes();renderAjustes();buildCards(true);renderAll();return}
   const pd=e.target.closest("#ajDlg [data-pomodur]");
   if(pd){ajustes={...ajustes,pomo:pd.dataset.pomodur};saveAjustes();renderAjustes();return}
   const fo=e.target.closest("#ajDlg [data-foco]");
@@ -3321,6 +3379,7 @@ renderAll();tick();
   sub("habitos",m=>{habReg=m;renderHab()});
   sub("stats",m=>{stats=m;renderStats();revisarLogros()});
   sub("semanas",m=>{semanas=m;renderWk()});
+  sub("examenes",m=>{examenes=m;if(loaded)renderEvals()});
   setTimeout(snapSemanal,4000);
   sub("clinico",m=>{clinico=m;if(!clEdit)renderClin()});
   sub("ajustes",m=>{ajustes=m.general||{};aplicaEstilo();revisarDormir();if(AJ)renderAjustes();const c=Number(ajustes.cap);if(c>0){cap=c;try{localStorage.setItem("cap",c)}catch(_){}}if(loaded)renderAll()});
