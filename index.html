@@ -246,6 +246,28 @@ body.enfoco{overflow:hidden}
 .exrev{display:grid;gap:8px;text-align:left;margin-top:12px}.exq{border-radius:12px;padding:8px 12px;background:var(--bg);border-left:5px solid var(--ok);display:grid;gap:2px;font-size:.88rem}
 .exq.no{border-left-color:var(--hot)}.exq span{color:var(--muted)}.exq .exa{color:var(--ok);font-weight:700}.exq em{font-size:.8rem;color:var(--muted)}
 .exlast{font-size:.75rem;font-weight:800;border-radius:99px;padding:2px 9px}.exlast.ok{background:var(--oks);color:var(--ok)}.exlast.no{background:var(--warns);color:var(--warn)}
+.dominio{background:linear-gradient(160deg,var(--ts),var(--surface) 60%);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 16px}
+.dominio>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.dominio>summary b{font-family:var(--display);color:var(--ta)}
+.dmleg{display:flex;align-items:center;gap:4px;font-size:.78rem;font-weight:800;color:var(--muted)}.dmleg i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-left:6px}
+.dmrow{display:grid;gap:6px;margin-bottom:10px}.dmrow>b{font-size:.85rem;color:var(--cc)}.dmrow>div{display:flex;flex-wrap:wrap;gap:6px}
+.dm{font:700 .76rem var(--body);border-radius:99px;padding:4px 10px;cursor:pointer;border:1.5px solid transparent;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm.ve,.dmleg .ve{background:#d6efdf;color:#2f6b48;border-color:#9fd2b0}.dm.am,.dmleg .am{background:#fbefc9;color:#7a5a12;border-color:#ecd38a}
+.dm.ro,.dmleg .ro{background:#fadadd;color:#8e2f3f;border-color:#efa9b4}.dm.nv,.dmleg .nv{background:var(--bg);color:var(--muted);border-color:var(--line)}
+.kukyc{display:flex;gap:14px;align-items:center;background:linear-gradient(130deg,var(--tc),var(--ts));border:1.5px solid var(--line);border-radius:18px;padding:14px;margin:0 0 18px}
+.kav{position:relative;flex:none;width:78px;height:78px}.kav img{width:78px;height:78px;border-radius:20px;object-fit:cover;background:#fff;box-shadow:0 6px 16px -10px rgba(0,0,0,.4)}
+.kacc{position:absolute;top:-12px;right:-8px;font-size:1.7rem;transform:rotate(12deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.klv{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font:800 .7rem var(--body);background:var(--ta);color:var(--surface);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.kinfo{flex:1;min-width:0;display:grid;gap:4px}.kinfo>b{font-family:var(--display);font-size:1.15rem;color:var(--ta)}
+.kbar{height:9px;border-radius:99px;background:color-mix(in srgb,var(--surface) 70%,transparent);overflow:hidden}.kbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ta),color-mix(in srgb,var(--ta) 60%,#fff));animation:kkGrow .8s ease}
+.kaccs{display:flex;gap:6px;flex-wrap:wrap}.kaccs button{font-size:1.15rem;width:36px;height:36px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer}.kaccs button[aria-pressed="true"]{border:2px solid var(--ta)}
+.retoc{background:linear-gradient(160deg,var(--ts),var(--surface) 60%);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin:0 0 18px}
+.retos{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.reto{display:flex;gap:10px;align-items:center;background:var(--surface);border:1.5px dashed var(--line);border-radius:14px;padding:10px}
+.reto>i{font-style:normal;font-size:1.5rem}.reto>div{flex:1;display:grid;gap:4px}.reto b{font-size:.84rem}.reto small{font-size:.7rem;color:var(--muted)}.reto .lgp{width:100%}
+.reto.ok{border:1.5px solid var(--ta);background:linear-gradient(140deg,var(--ts),var(--surface))}
+:root[data-letra="g"]{font-size:112.5%}:root[data-letra="xg"]{font-size:125%}
+:root[data-contraste]{--muted:color-mix(in srgb,var(--ink) 85%,var(--bg));--line:color-mix(in srgb,var(--ink) 38%,var(--bg))}
+:root[data-contraste] .small,:root[data-contraste] small{color:color-mix(in srgb,var(--ink) 85%,var(--bg))}
 .evseg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .apform{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}.apform textarea{font:inherit;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink);resize:vertical}
 .aprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.aprow input{flex:1;min-width:140px}
@@ -1005,6 +1027,8 @@ input[type=checkbox]:checked{animation:kkPop .34s cubic-bezier(.3,1.6,.5,1)}
     <div id="warnBox"></div><div id="lateBox" style="margin-bottom:14px"></div>
     <div id="planList"></div>
     <div id="habBox"></div>
+    <div id="kukyBox"></div>
+    <div id="retoBox"></div>
     <div id="statBox"></div>
     <div id="logBox"></div>
     <div class="tip"><b>Cómo armo tu plan</b>
@@ -1482,7 +1506,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&CIERRE){CIERRE=null
 let stats={};
 function stAdd(p,mat){const d={pomos:0,min:0,tarj:0,mat:{},...(stats[TODAY]||{})};d.mat={...(d.mat||{})};
   for(const k in p)d[k]=(d[k]||0)+p[k];if(mat&&p.min)d.mat[mat]=(d.mat[mat]||0)+p.min;
-  stats[TODAY]=d;if(db)db.collection("stats").doc(TODAY).set(d).catch(()=>{});setTimeout(()=>{renderStats();revisarLogros()},50)}
+  stats[TODAY]=d;if(db)db.collection("stats").doc(TODAY).set(d).catch(()=>{});setTimeout(()=>{renderStats();renderKuky();renderRetos();revisarLogros()},50)}
 function semStats(lun){const t={pomos:0,min:0,tarj:0,mat:{},dias:[]};for(let i=0;i<7;i++){const k=addDays(lun,i),d=stats[k]||{};t.pomos+=d.pomos||0;t.min+=d.min||0;t.tarj+=d.tarj||0;for(const m in (d.mat||{}))t.mat[m]=(t.mat[m]||0)+d.mat[m];t.dias.push({k,min:d.min||0,pomos:d.pomos||0,tarj:d.tarj||0})}return t}
 const hTxt=m=>m<60?m+" min":(Math.floor(m/60)+" h"+(m%60?" "+(m%60):""));
 function renderStats(){
@@ -1503,7 +1527,12 @@ function logros(){const P=totStat("pomos"),C=totStat("tarj"),R=streak(),M=metaSe
    {id:"p1",e:"🍅",n:"Primer pomodoro",v:P,m:1},{id:"p10",e:"🍅",n:"10 pomodoros",v:P,m:10},{id:"p50",e:"🍓",n:"50 pomodoros",v:P,m:50},{id:"p100",e:"🏆",n:"100 pomodoros",v:P,m:100},
    {id:"r3",e:"🔥",n:"Racha de 3 días",v:R,m:3},{id:"r7",e:"🔥",n:"Racha de 7 días",v:R,m:7},{id:"r14",e:"💫",n:"Racha de 14 días",v:R,m:14},
    {id:"s5",e:"🌟",n:"Semana 5 de 5",v:M,m:5},{id:"c100",e:"🗂",n:"100 tarjetas",v:C,m:100},{id:"c500",e:"🧠",n:"500 tarjetas",v:C,m:500},
-   {id:"cl5",e:"🩺",n:"5 entradas clínicas",v:cl,m:5},{id:"ap10",e:"💡",n:"10 apuntes",v:ap,m:10},{id:"d7",e:"🌙",n:"7 noches a tu hora",v:dormi,m:7}]}
+   {id:"cl5",e:"🩺",n:"5 entradas clínicas",v:cl,m:5},{id:"ap10",e:"💡",n:"10 apuntes",v:ap,m:10},{id:"d7",e:"🌙",n:"7 noches a tu hora",v:dormi,m:7},
+   {id:"ex1",e:"⏱",n:"Primer modo examen",v:Object.keys(examenes).length,m:1},{id:"ex80",e:"💯",n:"80 o más en un examen",v:Math.max(0,...Object.values(examenes).map(x=>x.nota||0)),m:80},
+   {id:"re1",e:"🎯",n:"Retos de una semana",v:Number((()=>{try{return localStorage.getItem("retosOk")}catch(_){return 0}})()||0),m:1},
+   {id:"cj1",e:"👯",n:"Primera sesión con Cami",v:juntas().sesiones||0,m:1},{id:"cj10",e:"👯",n:"10 sesiones con Cami",v:juntas().sesiones||0,m:10},
+   {id:"rj3",e:"💞",n:"Racha juntas de 3",v:juntas().racha||0,m:3},{id:"rj7",e:"💖",n:"Racha juntas de 7",v:juntas().racha||0,m:7},
+   {id:"kv5",e:"🐻",n:"Kuky nivel 5",v:kNivel(kXP()),m:5}]}
 function revisarLogros(){let vistos=[];try{vistos=JSON.parse(localStorage.getItem("logros")||"[]")}catch(_){}
   const nuevos=logros().filter(l=>l.v>=l.m&&!vistos.includes(l.id));
   if(nuevos.length){try{localStorage.setItem("logros",JSON.stringify([...vistos,...nuevos.map(l=>l.id)]))}catch(_){}
@@ -1513,6 +1542,33 @@ function renderLogros(){const box=$("logBox");if(!box)return;const L=logros(),n=
   box.innerHTML=`<details class="logc"><summary><b>🏅 Logros</b><span class="small">${n} de ${L.length}</span></summary><div class="logg">${L.map(l=>{const ok=l.v>=l.m;return `<div class="lg${ok?" ok":""}"><i>${l.e}</i><b>${esc(l.n)}</b>${ok?"":`<span class="lgp"><em style="width:${Math.round(Math.min(1,l.v/l.m)*100)}%"></em></span><small>${Math.min(l.v,l.m)}/${l.m}</small>`}</div>`}).join("")}</div><p class="small" style="margin:8px 0 0">Sin castigos: si un día no se pudo, los logros que ganaste se quedan.</p></details>`}
 function toast(t){let el=$("kkToast");if(!el){el=document.createElement("div");el.id="kkToast";el.className="kktoast";el.setAttribute("role","status");document.body.appendChild(el)}
   el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),4200)}
+/* ---- Kuky crece contigo ---- */
+const kXP=()=>totStat("pomos")*10+totStat("tarj")+totStat("examenes")*15;
+const kNivel=xp=>Math.floor(Math.sqrt(xp/25))+1;
+const kDesde=n=>25*(n-1)*(n-1);
+const ACCS=[[2,"🎀","Moñito"],[3,"👓","Lentes de estudio"],[4,"🩺","Fonendo"],[5,"🥼","Delantal"],[6,"🌸","Flor"],[8,"👑","Corona"],[10,"🎓","Birrete"]];
+function renderKuky(){const box=$("kukyBox");if(!box)return;const xp=kXP(),n=kNivel(xp),a=kDesde(n),b=kDesde(n+1),pc=Math.round((xp-a)/(b-a)*100);
+  const acc=ACCS.filter(x=>x[0]<=n),sig=ACCS.find(x=>x[0]>n);const pon=ajustes.acc&&acc.some(x=>x[1]===ajustes.acc)?ajustes.acc:(acc.length?acc[acc.length-1][1]:"");
+  const src=($("stkHead")&&$("stkHead").src)||"";
+  box.innerHTML=`<div class="kukyc"><div class="kav">${src?`<img src="${esc(src)}" alt="">`:""}${pon?`<span class="kacc">${pon}</span>`:""}<span class="klv">Nv ${n}</span></div>
+   <div class="kinfo"><b>Kuky crece contigo</b><span class="small">${xp} puntos · ${b-xp} para el nivel ${n+1}${sig?` (desbloquea ${sig[1]} ${esc(sig[2])})`:""}</span><div class="kbar"><i style="width:${pc}%"></i></div>
+   ${acc.length?`<div class="kaccs">${acc.map(x=>`<button aria-pressed="${pon===x[1]}" data-kacc="${x[1]}" title="${esc(x[2])}">${x[1]}</button>`).join("")}</div>`:`<span class="small">Cada pomodoro da 10 puntos y cada tarjeta 1.</span>`}</div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-kacc]");if(!b)return;ajustes={...ajustes,acc:b.dataset.kacc};saveAjustes();renderKuky()});
+/* ---- retos de la semana: 3 por semana, salen de la fecha (iguales en todos tus aparatos) ---- */
+function retosSemana(lun){const S=semStats(lun),M=metaSemana().hechos,dor=[...Array(7)].filter((_,i)=>habHecho("dormir",addDays(lun,i))).length,ex=Object.values(examenes).filter(x=>x.fecha>=lun&&x.fecha<=addDays(lun,6)).length;
+  const P=[{id:"pom",e:"🍅",t:"8 pomodoros en la semana",v:S.pomos,m:8},{id:"tar",e:"🗂",t:"100 tarjetas repasadas",v:S.tarj,m:100},{id:"ex",e:"⏱",t:"2 modos examen",v:ex,m:2},
+   {id:"dor",e:"🌙",t:"5 noches a tu hora",v:dor,m:5},{id:"m5",e:"🌟",t:"Estudiar los 5 días de semana",v:M,m:5},{id:"cie",e:"🗓",t:"Cerrar la semana",v:(semanas[lun]||{}).hecho?1:0,m:1},
+   {id:"h3",e:"⏰",t:"3 horas de estudio",v:Math.floor(S.min/60),m:3}];
+  let h=0;for(const c of lun)h=(h*31+c.charCodeAt(0))>>>0;const out=[];const pool=P.slice();while(out.length<3&&pool.length){out.push(pool.splice(h%pool.length,1)[0]);h=Math.floor(h/7)+13}return out}
+function renderRetos(){const box=$("retoBox");if(!box)return;const lun=mondayOf(TODAY),R=retosSemana(lun),ok=R.filter(r=>r.v>=r.m).length;
+  if(ok===3){try{const k="reto-"+lun;if(!localStorage.getItem(k)){localStorage.setItem(k,"1");const n=Number(localStorage.getItem("retosOk")||0)+1;localStorage.setItem("retosOk",n);toast("🎯 ¡Completaste los retos de la semana!");fiesta()}}catch(_){}}
+  box.innerHTML=`<div class="retoc"><div class="habh"><div><b>🎯 Retos de la semana</b><span class="small">${ok===3?"¡Los tres listos! Medalla de la semana ✨":`${ok} de 3. Se renuevan el lunes.`}</span></div></div>
+   <div class="retos">${R.map(r=>{const d=r.v>=r.m;return `<div class="reto${d?" ok":""}"><i>${r.e}</i><div><b>${esc(r.t)}</b><span class="lgp"><em style="width:${Math.round(Math.min(1,r.v/r.m)*100)}%"></em></span><small>${Math.min(r.v,r.m)}/${r.m}${d?" ✓":""}</small></div></div>`}).join("")}</div></div>`}
+/* logros con Cami: se guardan en este aparato */
+function juntasReg(p){let j={};try{j=JSON.parse(localStorage.getItem("juntas")||"{}")}catch(_){}const n={...j};
+  if(p.sesion)n.sesiones=(n.sesiones||0)+(j.ultima===TODAY?0:1),n.ultima=TODAY;if(p.racha&&p.racha>(n.racha||0))n.racha=p.racha;
+  try{localStorage.setItem("juntas",JSON.stringify(n))}catch(_){}return n}
+const juntas=()=>{try{return JSON.parse(localStorage.getItem("juntas")||"{}")}catch(_){return{}}};
 /* ---- ¿que estudio ahora? ---- */
 let AHORA=false;
 function sugerencias(){const S=[];
@@ -1624,9 +1680,9 @@ function renderPlan(){
   $("capTxt").textContent=String(cap).replace(".",",")+" h";$("cap").value=cap;
   const keys=Object.keys(plan).filter(k=>k>=TODAY).sort();
   if(!loaded){$("planList").innerHTML=`<div class="status">${esc(dbErr||"Cargando tu plan…")}</div>`;return}
-  if(!keys.length){$("planList").innerHTML=`<div class="phoy">${dayHTML(TODAY,{todoForm:true})}</div>`;$("warnBox").innerHTML="";renderWk();renderHab();renderStats();renderLogros();return}
+  if(!keys.length){$("planList").innerHTML=`<div class="phoy">${dayHTML(TODAY,{todoForm:true})}</div>`;$("warnBox").innerHTML="";renderWk();renderHab();renderKuky();renderRetos();renderStats();renderLogros();return}
   $("planList").innerHTML=`<div class="phoy">${dayHTML(TODAY,{todoForm:true})}</div>`;
-  renderWk();renderHab();renderStats();renderLogros();
+  renderWk();renderHab();renderKuky();renderRetos();renderStats();renderLogros();
   const by={};for(const x of SINESPACIO)(by[x.e.titulo]=by[x.e.titulo]||[]).push(x.t);
   $("warnBox").innerHTML=findeHTML()+(SINESPACIO.length?`<div class="tip warn"><b>${SINESPACIO.length===1?"Un tema no cabe":SINESPACIO.length+" temas no caben"} sin pasarte de tu límite:</b><ul>${Object.entries(by).map(([t,ts])=>`<li>${esc(t)}: ${esc(ts.join(", "))}</li>`).join("")}</ul><details class="mas"><summary>Qué puedo hacer</summary><p style="margin:6px 0 0">Subir un poco el límite, marcar como aprendido lo que ya sepas, o pedirme que priorice lo más importante.</p></details></div>`:"");
 }
@@ -1799,6 +1855,16 @@ function buildCards(keep){
   if(!Q)renderCards();
 }
 const nextTxt=st=>!st?"nueva":st.int===0?"por repasar":st.due<=TODAY?"toca hoy":`vuelve ${diff(TODAY,st.due)===1?"mañana":"en "+diff(TODAY,st.due)+" días"}`;
+/* mapa de dominio: cada tema por color segun como te va en sus tarjetas */
+function nivelTema(cs){let v=0,f=0,b=0,n=0;for(const c of cs){const st=srs[c.id];if(!st){n++;continue}v++;if(st.int===0)f++;else if(st.int>=7)b++}
+  if(!v)return{c:"nv",t:"sin ver"};const p=(b+.5*(v-f-b))/cs.length;if(f/v>.34)return{c:"ro",t:"te cuesta"};if(p>=.6)return{c:"ve",t:"dominado"};return{c:"am",t:"en camino"}}
+let domOpen=false;
+function dominioHTML(){const ar=arbol();const mats=[...ar.keys()].sort((a,b)=>a.localeCompare(b));let tot={ve:0,am:0,ro:0,nv:0};
+  const filas=mats.map(m=>{const g=ar.get(m);const ts=[...g.keys()].sort((a,b)=>a.localeCompare(b)).map(t=>{const x=nivelTema(g.get(t));tot[x.c]++;return `<button class="dm ${x.c}" data-fstudy="t:${esc(m+"|"+t)}" title="${esc(temaLbl(t))}: ${x.t}">${esc(temaLbl(t))}</button>`}).join("");
+    return `<div class="dmrow" style="${cvars(m)}"><b>${esc(m)}</b><div>${ts}</div></div>`}).join("");
+  return `<details class="dominio"${domOpen?" open":""}><summary><b>🗺 Mi mapa de dominio</b><span class="dmleg"><i class="ve"></i>${tot.ve}<i class="am"></i>${tot.am}<i class="ro"></i>${tot.ro}<i class="nv"></i>${tot.nv}</span></summary>
+   <p class="small" style="margin:6px 0 10px">Verde: dominado · Amarillo: en camino · Rojo: te cuesta · Gris: aún sin ver. Toca un tema para repasarlo.</p>${filas}</details>`}
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("dominio"))domOpen=e.target.open},true);
 function foldHTML(){
   const ar=arbol();
   const mats=[...ar.keys()].sort((a,b)=>a.localeCompare(b));
@@ -1829,7 +1895,7 @@ function renderCards(){
     $("fFilters").innerHTML=[["hoy",`Para hoy · ${nDue}`],["all","Todas"],["fail",`Falladas · ${nFail}`]]
       .map(([k,l])=>`<button class="f" data-fstudy="${esc(k)}" style="${k==="fail"?"--cur:var(--hot)":""}">${esc(l)}</button>`).join("")
       +`<button class="f quizb" data-quiz="10">Quiz de 10</button><button class="f quizb" data-quiz="20">Quiz de 20</button>`;
-    body.innerHTML=foldHTML();
+    body.innerHTML=dominioHTML()+foldHTML();
     return;
   }
   $("fFilters").innerHTML=`<button class="f quizb" data-quiz="10">Quiz de 10</button><button class="f quizb" data-quiz="20">Quiz de 20</button>`;
@@ -2171,6 +2237,7 @@ function renderSala(){
       <span class="qt">${rem?pad(Math.floor(rem/60))+":"+pad(rem%60):""}</span></div>`;
   }
   const rj=rachaJuntas(ms.filter(([,m])=>m.estudiados));
+  if(ms.some(([u,m])=>u!==SALA.uid&&m.visto&&ahora-m.visto<120000))juntasReg({sesion:true,racha:rj});
   h+=`</div>${rj?`<p class="rjunta">🔥 Racha juntas: <b>${rj} ${rj===1?"día":"días"}</b> estudiando las dos</p>`:ms.length>1?`<p class="small" style="margin:6px 0 0">Cuando las dos estudien el mismo día, empieza su racha juntas 🔥</p>`:""}
   <div class="avsel"><button class="linkbtn" data-avtoggle>${SALA.elegir?"Listo":"Cambiar mi avatar"}</button>${SALA.elegir?`<div class="avgrid">${avKeys().map(k=>`<button data-avpick="${esc(k)}" aria-pressed="${SALA.av===k}" aria-label="Avatar ${esc(k)}"><img src="${esc(STK[k])}" alt=""></button>`).join("")}</div>`:""}</div>
   <div class="animos">${["¡Vamos! 💪","Ánimo 🌱","Yo sigo acá 👀","Último empujón ✨","☕ ¿Descanso juntas?","🍵 Volvamos en 5"].map(t=>`<button data-animo="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
@@ -3080,12 +3147,14 @@ const esDeNoche=()=>{const h=new Date().getHours();return h<7||h>=20};
 let AJ=false;
 function aplicaEstilo(){
   const r=document.documentElement;
+  const le=String(ajustes.letra||"");if(le)r.setAttribute("data-letra",le);else r.removeAttribute("data-letra");
+  if(ajustes.contraste)r.setAttribute("data-contraste","1");else r.removeAttribute("data-contraste");
   const p=String(ajustes.paleta||"");
   if(p&&PALETAS.some(x=>x.name===p))r.setAttribute("data-pal",p);else r.removeAttribute("data-pal");
   const t=String(ajustes.tema||"auto");
   const tt=t==="hora"?(esDeNoche()?"dark":"light"):t;
   if(tt==="light"||tt==="dark")r.setAttribute("data-theme",tt);else r.removeAttribute("data-theme");
-  try{localStorage.setItem("estilo",JSON.stringify({paleta:p,tema:t}))}catch(_){}
+  try{localStorage.setItem("estilo",JSON.stringify({paleta:p,tema:t,letra:le,contraste:!!ajustes.contraste}))}catch(_){}
 }
 function renderAjustes(){
   let box=$("ajDlg");
@@ -3100,6 +3169,9 @@ function renderAjustes(){
     <p class="setlbl">☀️ Día o noche</p>
     <div class="temas4">${TEMAS.map(([k,i,l])=>`<button class="temab" aria-pressed="${tem===k}" data-tema="${k}"><i>${i}</i><span>${l}</span></button>`).join("")}</div>
     <p class="small" style="margin:2px 0 10px">${tem==="hora"?"De 7:00 a 20:00 clara, de noche oscura. Cambia sola.":tem==="auto"?"Sigue lo que tenga puesto tu celular o computador.":""}</p>
+    <p class="setlbl">🔠 Para leer cómoda</p>
+    <div class="setrow"><span class="seg">${[["","Aa","Normal"],["g","Aa","Grande"],["xg","Aa","Muy grande"]].map(([k,a,l],i)=>`<button aria-pressed="${String(ajustes.letra||"")===k}" data-letra="${k}" style="font-size:${[.85,.98,1.1][i]}rem">${l}</button>`).join("")}</span>
+    <label class="setting" style="margin:0"><input type="checkbox" data-contraste ${ajustes.contraste?"checked":""}> Más contraste</label></div>
     <p class="setlbl">📚 Cómo estudias</p>
     <label class="setting" style="margin-bottom:6px"><input type="checkbox" data-finde ${findeLibre()?"checked":""}> Fines de semana libres</label>
     <label class="setting" style="margin-bottom:10px"><input type="checkbox" data-habito ${haceHabito()?"checked":""}> Un ratito de repaso los días que no toca nada</label>
@@ -3167,6 +3239,10 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-avoff]")){ajustes={...ajustes,aviso:""};saveAjustes();renderAjustes();setTimeout(()=>{const o=$("avOut");if(o)o.textContent="Recordatorio quitado."},0);return}
   const fd=e.target.closest("#ajDlg [data-finde]");
   if(fd){ajustes={...ajustes,finde:fd.checked};saveAjustes();if(fd.checked)findeADiaDeSemana();renderAll();renderAjustes();return}
+  const lt=e.target.closest("#ajDlg [data-letra]");
+  if(lt){ajustes={...ajustes,letra:lt.dataset.letra};aplicaEstilo();saveAjustes();renderAjustes();return}
+  const ct=e.target.closest("#ajDlg [data-contraste]");
+  if(ct){ajustes={...ajustes,contraste:ct.checked};aplicaEstilo();saveAjustes();renderAjustes();return}
   const tp=e.target.closest("#ajDlg [data-tope]");
   if(tp){ajustes={...ajustes,tope:Number(tp.dataset.tope)};saveAjustes();renderAjustes();buildCards(true);renderAll();return}
   const pd=e.target.closest("#ajDlg [data-pomodur]");
@@ -3185,7 +3261,7 @@ document.addEventListener("change",e=>{
   r.readAsText(f);
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&AJ){AJ=false;renderAjustes()}});
-try{const st=JSON.parse(localStorage.getItem("estilo")||"{}");if(st&&(st.paleta||st.tema)){ajustes={...ajustes,...st};aplicaEstilo()}}catch(_){}
+try{const st=JSON.parse(localStorage.getItem("estilo")||"{}");if(st&&(st.paleta||st.tema||st.letra||st.contraste)){ajustes={...ajustes,...st};aplicaEstilo()}}catch(_){}
 /* ---------- base de datos local: todo vive en este aparato ---------- */
 const DBNAME="kukyapp",STORE="kv",DKEY="datos";
 const CONTENIDO=["resumenes","juegos","quiz","tarjetas"];
