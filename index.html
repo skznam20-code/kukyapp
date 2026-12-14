@@ -77,6 +77,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted);margin:8px 0 18px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:14px;height:4px;border-radius:99px;display:inline-block}
+.evseg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.apform{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}.apform textarea{font:inherit;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink);resize:vertical}
+.aprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.aprow input{flex:1;min-width:140px}
+.apq{width:100%;box-sizing:border-box;margin:0 0 10px}
+.apn{background:var(--surface);border:1.5px solid var(--line);border-left:5px solid var(--cc,var(--ta,var(--line)));border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.apn.fij{background:var(--cs,var(--ts,var(--surface)))}
+.apt{white-space:pre-wrap;overflow-wrap:anywhere}
+.apm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.apc{font-size:.72rem;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--cs);color:var(--cc)}
+.apa{margin-left:auto;display:flex;gap:10px}
 .calf{gap:4px!important;flex-wrap:wrap}.calf button{font:inherit;font-size:.74rem;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:2px 9px;cursor:pointer}
 .calf button[aria-pressed="true"]{background:var(--ts,var(--soft));color:var(--ta,var(--ink));border-color:var(--ta,var(--line))}
 .cell .tk.cl{border-style:solid;opacity:.85}.wb.cl{opacity:.8;border-style:dashed}
@@ -841,9 +851,10 @@ input[type=checkbox]:checked{animation:kkPop .34s cubic-bezier(.3,1.6,.5,1)}
   </section>
 
   <section id="view-notas" hidden>
-    <div class="nhead"><div><h2>Mis notas</h2><p class="small" style="margin:4px 0 0">Parciales 35 % y 35 %, final 30 %. Se aprueba con 51.</p><details class="mas"><summary>Cómo llenarlas</summary><p>Cada parcial es 50 % práctica y 50 % teoría. Si no las tienes separadas, pon solo la nota sobre 100 y yo le saco el 35 %. Si tu práctica sale de varias notas, toca «dividir» y pon cuánto vale cada una.</p></details></div><img class="stk" id="stkNotas" alt=""></div>
-    <div class="addm" id="addM"></div>
-    <div class="grades" id="grades"></div>
+    <div class="nhead"><div><h2>Mis apuntes</h2><p class="small" style="margin:4px 0 0">Tus ideas y apuntes.</p></div><img class="stk" id="stkNotas" alt=""></div>
+    <form id="apForm" class="apform" autocomplete="off"><textarea id="apTxt" rows="3" maxlength="4000" required placeholder="Una idea, una duda para clase, algo que no quieres olvidar…"></textarea><div class="aprow"><input id="apMat" placeholder="Materia (opcional)" list="apMats"><datalist id="apMats"></datalist><button class="btn" id="apSave">Guardar</button><button type="button" class="linkbtn" id="apCancel" hidden>Cancelar</button></div></form>
+    <input id="apQ" class="apq" type="search" placeholder="🔎 Buscar en tus apuntes" aria-label="Buscar en tus apuntes">
+    <div id="apList"></div>
   </section>
 
   <section id="view-cards" hidden>
@@ -892,6 +903,13 @@ input[type=checkbox]:checked{animation:kkPop .34s cubic-bezier(.3,1.6,.5,1)}
   </section>
 
   <section id="view-evals" hidden>
+    <div class="evseg"><span class="seg" role="group" aria-label="Qué ver"><button id="eProx" aria-pressed="true">📅 Próximas</button><button id="eCal" aria-pressed="false">📊 Calificaciones</button></span><span class="small">Controla tu progreso</span></div>
+    <div id="evCal" hidden>
+    <div class="nhead"><div><h2>Mis calificaciones</h2><p class="small" style="margin:4px 0 0">Parciales 35 % y 35 %, final 30 %. Se aprueba con 51.</p><details class="mas"><summary>Cómo llenarlas</summary><p>Cada parcial es 50 % práctica y 50 % teoría. Si no las tienes separadas, pon solo la nota sobre 100 y yo le saco el 35 %. Si tu práctica sale de varias notas, toca «dividir» y pon cuánto vale cada una.</p></details></div><img class="stk" id="stkCal" alt=""></div>
+    <div class="addm" id="addM"></div>
+    <div class="grades" id="grades"></div>
+    </div>
+    <div id="evProx">
     <div id="evList" class="prio"></div>
     <details class="plegable"><summary>➕ Agregar evaluación</summary>
     <p class="small" style="margin:0 0 10px">O escríbemela en el chat y la agrego yo, con los temas.</p>
@@ -909,6 +927,7 @@ input[type=checkbox]:checked{animation:kkPop .34s cubic-bezier(.3,1.6,.5,1)}
       <button class="btn" type="submit" id="fSubmit">Agregar al calendario</button>
       <span class="small" id="fMsg" role="status"></span>
     </form></details>
+    </div>
   </section>
 </div>
 <div class="timer" id="timer" hidden><div class="in"><img id="stkTimer" alt=""><div><div class="clock" id="tClock">50:00</div></div><div class="what"><b id="tMode">Estudio</b><span id="tWhat"></span></div><button id="tPause">Pausar</button><button id="tSkip">Saltar</button><button id="tStop">Terminar</button><div class="bar"><i id="tBar"></i></div></div></div>
@@ -1886,6 +1905,38 @@ $("vMes").onclick=()=>{calMode="mes";const d=parse(selected);view={y:d.getFullYe
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-calf]");if(!b)return;CALF={...CALF,[b.dataset.calf]:!CALF[b.dataset.calf]};try{localStorage.setItem("calF",JSON.stringify(CALF))}catch(_){}renderCal()});
 $("vSem").onclick=()=>{calMode="sem";weekStart=mondayOf(selected);try{localStorage.setItem("calMode","sem")}catch(_){}renderCal()};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));for(const v of["mes","plan","horario","res","juegos","evals","notas","cards"])$("view-"+v).hidden=b.dataset.view!==v;try{localStorage.setItem("tab",b.dataset.view)}catch(_){}});
+let evSub="prox";try{if(localStorage.getItem("evSub")==="cal")evSub="cal"}catch(_){}
+function evSubSync(){$("eProx").setAttribute("aria-pressed",evSub==="prox");$("eCal").setAttribute("aria-pressed",evSub==="cal");$("evProx").hidden=evSub!=="prox";$("evCal").hidden=evSub!=="cal"}
+$("eProx").onclick=()=>{evSub="prox";try{localStorage.setItem("evSub",evSub)}catch(_){}evSubSync()};
+$("eCal").onclick=()=>{evSub="cal";try{localStorage.setItem("evSub",evSub)}catch(_){}evSubSync()};
+evSubSync();
+/* apuntes: ideas y notas libres (coleccion "apuntes") */
+let apuntes={},apEdit=null,apBorrar=null;
+function renderApuntes(){
+  const q=($("apQ").value||"").trim().toLowerCase();
+  const mats=[...new Set([...Object.values(apuntes).map(a=>a.materia).filter(Boolean),...grades.map(g=>g.materia),...events.map(e=>e.materia)].filter(Boolean))].sort();
+  $("apMats").innerHTML=mats.map(m=>`<option value="${esc(m)}">`).join("");
+  const l=Object.entries(apuntes).map(([id,a])=>({id,...a})).filter(a=>!q||(a.txt+" "+(a.materia||"")).toLowerCase().includes(q))
+    .sort((a,b)=>(b.fijado?1:0)-(a.fijado?1:0)||(b.orden||0)-(a.orden||0));
+  if(!Object.keys(apuntes).length){$("apList").innerHTML=`<div class="status">Aquí quedan tus ideas, dudas para preguntar en clase o cosas que no quieres olvidar.</div>`;return}
+  if(!l.length){$("apList").innerHTML=`<div class="status">Nada coincide con «${esc(q)}».</div>`;return}
+  $("apList").innerHTML=l.map(a=>`<div class="apn${a.fijado?" fij":""}"${a.materia?` style="${cvars(a.materia)}"`:""}><div class="apt">${esc(a.txt)}</div><div class="apm">${a.materia?`<span class="apc">${esc(a.materia)}</span>`:""}<span class="small">${a.fijado?"📌 ":""}${esc(shortDate(a.fecha))}</span><span class="apa"><button class="linkbtn" data-apfij="${esc(a.id)}">${a.fijado?"Soltar":"📌 Fijar"}</button><button class="linkbtn" data-aped="${esc(a.id)}">Editar</button>${apBorrar===a.id?`<button class="linkbtn danger" data-apdel="${esc(a.id)}">Sí, borrar</button><button class="linkbtn" data-apno="1">No</button>`:`<button class="linkbtn" data-apask="${esc(a.id)}">Borrar</button>`}</span></div></div>`).join("");
+}
+function apReset(){apEdit=null;$("apTxt").value="";$("apMat").value="";$("apSave").textContent="Guardar";$("apCancel").hidden=true}
+$("apForm").addEventListener("submit",ev=>{ev.preventDefault();if(!db)return;
+  const txt=$("apTxt").value.trim();if(!txt)return;const materia=$("apMat").value.trim();
+  if(apEdit&&apuntes[apEdit]){const nv={...apuntes[apEdit],txt,materia};apuntes[apEdit]=nv;db.collection("apuntes").doc(apEdit).set(nv).catch(()=>{})}
+  else{const id="ap-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const d={txt,materia,fecha:TODAY,fijado:false,orden:Date.now()};apuntes[id]=d;db.collection("apuntes").doc(id).set(d).catch(()=>{})}
+  apReset();renderApuntes()});
+$("apCancel").onclick=()=>{apReset()};
+$("apQ").addEventListener("input",renderApuntes);
+$("apList").addEventListener("click",ev=>{const t=ev.target.closest("button");if(!t||!db)return;const d=t.dataset;
+  if(d.apfij){const a=apuntes[d.apfij];if(a){apuntes[d.apfij]={...a,fijado:!a.fijado};db.collection("apuntes").doc(d.apfij).update({fijado:!a.fijado}).catch(()=>{})}}
+  else if(d.aped){const a=apuntes[d.aped];if(a){apEdit=d.aped;$("apTxt").value=a.txt;$("apMat").value=a.materia||"";$("apSave").textContent="Guardar cambios";$("apCancel").hidden=false;$("apTxt").focus()}}
+  else if(d.apask){apBorrar=d.apask}
+  else if(d.apno){apBorrar=null}
+  else if(d.apdel){delete apuntes[d.apdel];db.collection("apuntes").doc(d.apdel).delete().catch(()=>{});apBorrar=null;if(apEdit===d.apdel)apReset()}
+  renderApuntes()});
 try{const t=localStorage.getItem("tab");if(t&&t!=="mes")$("tab-"+t)?.click()}catch(_){}
 $("fFecha").value=TODAY;
 const syncTipo=()=>{const t=$("fTipo").value==="tarea";$("fHorasL").hidden=t;if(t)$("fHoras").value="";$("fTemas").closest("label").firstChild.textContent=t?"Qué hay que hacer (opcional), uno por línea":"Temas, uno por línea"};
@@ -2527,8 +2578,14 @@ function kpersist(){
     try{if(KIDB)await idbPut(KIDB,DKEY,KDATA)}catch(_){}
     try{localStorage.setItem("kuky-backup",JSON.stringify(KDATA))}catch(_){}
     try{if(KBC)KBC.postMessage({t:"sync"})}catch(_){}
+    kSaveT=null;
   },250);
 }
+/* si la app se cierra justo después de guardar, no perder el último cambio */
+function kflush(){if(!kSaveT)return;clearTimeout(kSaveT);kSaveT=null;
+  try{localStorage.setItem("kuky-backup",JSON.stringify(KDATA))}catch(_){}
+  try{if(KIDB)idbPut(KIDB,DKEY,KDATA)}catch(_){}}
+addEventListener("pagehide",kflush);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")kflush()});
 function kwrite(col,id,obj,op){
   const m=KDATA[col]||(KDATA[col]={});
   if(op==="delete")delete m[id];
@@ -2638,7 +2695,7 @@ let STK_POMO="";
   const orden=pool.map((k,i)=>[k,(((i+1)*2654435761)^((n+1)*2246822519))>>>0]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
   let i=0;
   const next=()=>STK[orden[(i++)%orden.length]];
-  for(const id of ["stkHead","stkToday","stkTL","stkBL","stkBR","stkTR","stkNotas","stkCards","stkHor","stkJue","stkRes","stkTimer"]){
+  for(const id of ["stkHead","stkToday","stkTL","stkBL","stkBR","stkTR","stkNotas","stkCal","stkCards","stkHor","stkJue","stkRes","stkTimer"]){
     const el=$(id);if(el)el.src=next();
   }
   STK_POMO=next();
@@ -2672,6 +2729,7 @@ renderAll();tick();
   sub("dias",m=>{dias=m;renderProgress()});
   sub("todo",m=>{todos=m;if(loaded)renderTodo()});
   sub("resmeta",m=>{resmeta=m;if(!rOpen)renderRes()});
+  sub("apuntes",m=>{apuntes=m;renderApuntes()});
   sub("ajustes",m=>{ajustes=m.general||{};aplicaEstilo();if(AJ)renderAjustes();const c=Number(ajustes.cap);if(c>0){cap=c;try{localStorage.setItem("cap",c)}catch(_){}}if(loaded)renderAll()});
   sub("srs",m=>{srs=m;buildCards(true)});
   db.collection("tarjetas").onSnapshot(snap=>{cLoaded=true;cards=snap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.q&&c.a);buildCards(true)},()=>{cLoaded=true;renderCards()});
