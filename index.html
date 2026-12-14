@@ -178,6 +178,15 @@ body.enfoco{overflow:hidden}
 .clform label{display:grid;gap:4px;font-weight:700;font-size:.86rem}.clform textarea,.clform input,.clform select{font:inherit;font-weight:400}
 .clpriv{font-size:.84rem;background:var(--hots);color:var(--ink);border-radius:12px;padding:8px 12px}
 .clacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#srchBtn{font-size:1.45rem;font-weight:700}
+.bqCard{width:min(640px,100%);align-self:start;margin-top:8vh}
+.bqtop{display:flex;gap:8px;position:sticky;top:-18px;background:var(--surface);padding:4px 0 10px;z-index:1}
+#bqIn{flex:1;font:inherit;font-size:1.05rem;padding:12px 14px 12px 44px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a6660' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 14px 50%/20px 20px}
+.bqg{margin:8px 0 14px}.bqg>b{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}.bqg>b span{background:var(--line);border-radius:99px;padding:0 7px;margin-left:4px}
+.bqr{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--cc,var(--line));border-radius:10px;padding:8px 12px;margin-bottom:6px;cursor:pointer}
+.bqr span{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqr small{color:var(--muted)}
+.bqr:hover,.bqr:focus-visible{border-color:var(--cc,var(--ink))}
+.bqhint{text-align:center;padding:18px 0}
 .evseg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .apform{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}.apform textarea{font:inherit;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink);resize:vertical}
 .aprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.aprow input{flex:1;min-width:140px}
@@ -902,7 +911,7 @@ input[type=checkbox]:checked{animation:kkPop .34s cubic-bezier(.3,1.6,.5,1)}
 <body>
 <div class="wrap">
   <div class="top"><div><h1>KukyApp</h1>
-  <p class="sub" id="sub">Tu centro de control académico</p><p class="sub motiv" id="motiv"></p></div><div class="topr"><button class="gear" id="gearBtn" aria-label="Ajustes" title="Ajustes">⚙</button><img class="stk head" id="stkHead" alt=""></div></div>
+  <p class="sub" id="sub">Tu centro de control académico</p><p class="sub motiv" id="motiv"></p></div><div class="topr"><button class="gear" id="srchBtn" aria-label="Buscar en toda la app" title="Buscar (Ctrl+K)">⌕</button><button class="gear" id="gearBtn" aria-label="Ajustes" title="Ajustes">⚙</button><img class="stk head" id="stkHead" alt=""></div></div>
   <img class="stk corner tl" id="stkTL" alt=""><img class="stk corner bl" id="stkBL" alt=""><img class="stk corner br" id="stkBR" alt=""><img class="stk corner tr" id="stkTR" alt="">
 
   <div class="tabs" role="tablist">
@@ -2149,6 +2158,45 @@ function evSubSync(){$("eProx").setAttribute("aria-pressed",evSub==="prox");$("e
 $("eProx").onclick=()=>{evSub="prox";try{localStorage.setItem("evSub",evSub)}catch(_){}evSubSync()};
 $("eCal").onclick=()=>{evSub="cal";try{localStorage.setItem("evSub",evSub)}catch(_){}evSubSync()};
 evSubSync();
+/* ---- busqueda global ---- */
+let BQ=null;
+function buscarTodo(q){q=norm(q).trim();if(q.length<2)return[];const R=[];const has=(...xs)=>norm(xs.join(" ")).includes(q);
+  for(const r of resumenes)if(has(r.titulo,r.tema,r.materia,(r.tags||[]).join(" "),Array.isArray(r.resumen)?r.resumen.join(" "):r.resumen))R.push({g:"📖 Resúmenes",t:r.titulo||"Sin título",s:[r.materia,r.tema].filter(Boolean).join(" · "),go:{res:r.id},c:r.materia});
+  for(const e of events)if(has(e.titulo,e.materia,(e.temas||[]).join(" ")))R.push({g:"📝 Evaluaciones",t:e.titulo,s:`${e.materia||""} · ${shortDate(e.fecha)}`,go:{ev:e.id},c:e.materia});
+  for(const c of cards)if(has(c.q,c.a,c.tema,c.mazo))R.push({g:"🗂 Tarjetas",t:c.q,s:deckOf(c),go:{card:c.id},c:matOf(c)});
+  for(const [id,a] of Object.entries(apuntes))if(has(a.txt,a.materia))R.push({g:"💡 Apuntes",t:a.txt.slice(0,90),s:a.materia||shortDate(a.fecha),go:{ap:id},c:a.materia});
+  for(const [id,x] of Object.entries(clinico))if(has(x.titulo,x.ramo,...Object.values(x.c||{})))R.push({g:"🩺 Cuaderno clínico",t:x.titulo,s:x.ramo,go:{cl:id},c:x.ramo});
+  for(const [id,t] of Object.entries(todos))if(has(t.txt))R.push({g:"✅ Tu lista",t:t.txt,s:longDate(t.fecha),go:{day:t.fecha}});
+  for(const q2 of (typeof banco!=="undefined"?banco:[]))if(has(q2.q))R.push({g:"❓ Preguntas",t:q2.q,s:q2.materia||"",go:{tab:"juegos"},c:q2.materia});
+  return R}
+function renderBusca(){
+  let box=$("bqDlg");
+  if(BQ===null){if(box){box.remove();document.body.classList.remove("dlgopen")}return}
+  if(!box){box=document.createElement("div");box.id="bqDlg";box.className="editDlg";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Buscar");
+    box.innerHTML=`<div class="editCard bqCard"><div class="bqtop"><input id="bqIn" type="search" placeholder="Buscar en resúmenes, tarjetas, apuntes, evaluaciones…" aria-label="Buscar en toda la app"><button class="nb" data-bqclose="1" aria-label="Cerrar">✕</button></div><div id="bqRes"></div></div>`;
+    document.body.appendChild(box);document.body.classList.add("dlgopen");$("bqIn").value=BQ;setTimeout(()=>$("bqIn").focus(),20)}
+  const R=buscarTodo(BQ);const gs=[...new Set(R.map(r=>r.g))];window.__BQR=R;
+  $("bqRes").innerHTML=BQ.trim().length<2?`<p class="small bqhint">Escribe al menos dos letras. Atajo: Ctrl + K.</p>`:!R.length?`<p class="small bqhint">No encontré «${esc(BQ)}» en ninguna parte.</p>`:
+    gs.map(g=>{const xs=R.map((r,i)=>[r,i]).filter(([r])=>r.g===g);return `<div class="bqg"><b>${esc(g)} <span>${xs.length}</span></b>${xs.slice(0,8).map(([r,i])=>`<button class="bqr" data-bqgo="${i}"${r.c?` style="${cvars(r.c)}"`:""}><span>${esc(r.t)}</span><small>${esc(r.s||"")}</small></button>`).join("")}${xs.length>8?`<p class="small">y ${xs.length-8} más…</p>`:""}</div>`}).join("");
+}
+function irTab(v){const b=$("tab-"+v);if(b)b.click();window.scrollTo({top:0,behavior:"smooth"})}
+function bqIr(r){BQ=null;renderBusca();const g=r.go;
+  if(g.res){irTab("res");rOpen=g.res;rStep=0;rPlay=true;rmSet(g.res,{visto:TODAY});renderRes()}
+  else if(g.ev){irTab("evals");$("eProx").click()}
+  else if(g.card){irTab("cards");const c=cards.find(x=>x.id===g.card);if(c){Q=null;fSet="t:"+matOf(c)+"|"+temaOf(c);fView="study";buildCards();const i=fList.findIndex(x=>x.id===c.id);if(i>=0){fI=i;fShown=false;renderCards()}}}
+  else if(g.ap){irTab("notas");$("nAp").click();$("apQ").value="";renderApuntes()}
+  else if(g.cl){irTab("notas");$("nCl").click();const x=clinico[g.cl];if(x){clEdit=g.cl;clDraft={...x,c:{...(x.c||{})}};clDel=false;renderClin()}}
+  else if(g.day){openDay(g.day)}
+  else if(g.tab){irTab(g.tab)}}
+$("srchBtn").onclick=()=>{BQ="";renderBusca()};
+document.addEventListener("input",e=>{if(e.target.id==="bqIn"){BQ=e.target.value;renderBusca()}});
+document.addEventListener("click",e=>{if(BQ===null)return;const box=$("bqDlg");
+  if(e.target===box||e.target.closest("[data-bqclose]")){BQ=null;renderBusca();return}
+  const b=e.target.closest("[data-bqgo]");if(b){const r=(window.__BQR||[])[Number(b.dataset.bqgo)];if(r)bqIr(r)}});
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();BQ=BQ===null?"":BQ;renderBusca();return}
+  if(e.key==="Escape"&&BQ!==null){BQ=null;renderBusca()}
+  if(e.key==="Enter"&&BQ!==null&&e.target.id==="bqIn"){const r=(window.__BQR||[])[0];if(r)bqIr(r)}});
 /* ---- cuaderno clinico (coleccion "clinico"): educativo, sin datos de pacientes ---- */
 let nSub="ap";try{if(localStorage.getItem("nSub")==="cl")nSub="cl"}catch(_){}
 function nSubSync(){$("nAp").setAttribute("aria-pressed",nSub==="ap");$("nCl").setAttribute("aria-pressed",nSub==="cl");$("nApBox").hidden=nSub!=="ap";$("nClBox").hidden=nSub!=="cl";$("view-notas").querySelector(".nhead h2").textContent=nSub==="cl"?"Cuaderno clínico":"Mis apuntes";$("view-notas").querySelector(".nhead p").textContent=nSub==="cl"?"Lo que aprendes en clínica, ordenado por ramo.":"Tus ideas y apuntes."}
