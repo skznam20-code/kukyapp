@@ -173,6 +173,11 @@ body.dlgopen{overflow:hidden}
 .timer.focus #fSal{color:rgba(255,255,255,.75);margin-top:10px}
 body.enfoco{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.timer.focus img{animation:none}}
+.clbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.clbar input{flex:1;min-width:180px;font:inherit;padding:9px 12px 9px 40px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a6660' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 12px 50%/18px 18px}
+.clform{display:grid;gap:10px;background:linear-gradient(160deg,var(--ts),var(--surface) 50%);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.clform label{display:grid;gap:4px;font-weight:700;font-size:.86rem}.clform textarea,.clform input,.clform select{font:inherit;font-weight:400}
+.clpriv{font-size:.84rem;background:var(--hots);color:var(--ink);border-radius:12px;padding:8px 12px}
+.clacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .evseg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .apform{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}.apform textarea{font:inherit;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink);resize:vertical}
 .aprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.aprow input{flex:1;min-width:140px}
@@ -952,9 +957,13 @@ input[type=checkbox]:checked{animation:kkPop .34s cubic-bezier(.3,1.6,.5,1)}
 
   <section id="view-notas" hidden>
     <div class="nhead"><div><h2>Mis apuntes</h2><p class="small" style="margin:4px 0 0">Tus ideas y apuntes.</p></div><img class="stk" id="stkNotas" alt=""></div>
+    <div class="evseg"><span class="seg" role="group" aria-label="Qué ver"><button id="nAp" aria-pressed="true">💡 Apuntes</button><button id="nCl" aria-pressed="false">🩺 Cuaderno clínico</button></span></div>
+    <div id="nApBox">
     <form id="apForm" class="apform" autocomplete="off"><textarea id="apTxt" rows="3" maxlength="4000" required placeholder="Una idea, una duda para clase, algo que no quieres olvidar…"></textarea><div class="aprow"><input id="apMat" placeholder="Materia (opcional)" list="apMats"><datalist id="apMats"></datalist><button class="btn" id="apSave">Guardar</button><button type="button" class="linkbtn" id="apCancel" hidden>Cancelar</button></div></form>
     <input id="apQ" class="apq" type="search" placeholder="Buscar en tus apuntes" aria-label="Buscar en tus apuntes">
     <div id="apList"></div>
+    </div>
+    <div id="nClBox" hidden></div>
   </section>
 
   <section id="view-cards" hidden>
@@ -2140,6 +2149,73 @@ function evSubSync(){$("eProx").setAttribute("aria-pressed",evSub==="prox");$("e
 $("eProx").onclick=()=>{evSub="prox";try{localStorage.setItem("evSub",evSub)}catch(_){}evSubSync()};
 $("eCal").onclick=()=>{evSub="cal";try{localStorage.setItem("evSub",evSub)}catch(_){}evSubSync()};
 evSubSync();
+/* ---- cuaderno clinico (coleccion "clinico"): educativo, sin datos de pacientes ---- */
+let nSub="ap";try{if(localStorage.getItem("nSub")==="cl")nSub="cl"}catch(_){}
+function nSubSync(){$("nAp").setAttribute("aria-pressed",nSub==="ap");$("nCl").setAttribute("aria-pressed",nSub==="cl");$("nApBox").hidden=nSub!=="ap";$("nClBox").hidden=nSub!=="cl";$("view-notas").querySelector(".nhead h2").textContent=nSub==="cl"?"Cuaderno clínico":"Mis apuntes";$("view-notas").querySelector(".nhead p").textContent=nSub==="cl"?"Lo que aprendes en clínica, ordenado por ramo.":"Tus ideas y apuntes."}
+$("nAp").onclick=()=>{nSub="ap";try{localStorage.setItem("nSub","ap")}catch(_){}nSubSync()};
+$("nCl").onclick=()=>{nSub="cl";try{localStorage.setItem("nSub","cl")}catch(_){}nSubSync();renderClin()};
+const RAMOS=["Semiología General y Especial I","Técnica Quirúrgica I","Farmacología y Terapéutica I","Fisiopatología I","Patología III","Inmunología","Otro"];
+const CTIPOS={
+  sindrome:{e:"🧩",l:"Síndrome o enfermedad",f:[["def","Definición"],["fisio","Fisiopatología"],["clin","Clínica (síntomas y signos)"],["dx","Diagnóstico"],["tto","Tratamiento"],["perla","Perlas"]]},
+  signo:{e:"🔎",l:"Signo o maniobra",f:[["que","Qué es"],["como","Cómo se busca"],["sig","Qué significa"],["causas","Causas"]]},
+  farmaco:{e:"💊",l:"Fármaco",f:[["grupo","Grupo"],["meca","Mecanismo"],["ind","Indicaciones"],["ram","Reacciones adversas"],["ci","Contraindicaciones"],["inter","Interacciones"]]},
+  tecnica:{e:"🧤",l:"Técnica o procedimiento",f:[["ind","Indicación"],["mat","Materiales"],["pasos","Pasos"],["comp","Complicaciones"]]},
+  caso:{e:"📋",l:"Caso educativo",f:[["motivo","Motivo de consulta"],["hall","Hallazgos"],["hip","Hipótesis"],["apr","Qué aprendí"]]},
+  otro:{e:"📝",l:"Otro",f:[["txt","Notas"]]}};
+let clinico={},clEdit=null,clDraft=null,clDel=false,clQ="";
+/* bloquea lo que podria identificar a una persona */
+function datoPersonal(t){t=String(t||"");
+  if(/\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/.test(t))return "un RUT";
+  if(/[\w.+-]+@[\w-]+\.[\w.]+/.test(t))return "un correo";
+  if(/(\+?56)?\s?9\s?\d{4}\s?\d{4}\b/.test(t))return "un teléfono";
+  if(/\b(ficha|rut|n[°º]\s?de\s?ficha|cama\s?\d+)\b/i.test(t)&&/\d{3,}/.test(t))return "un número de ficha o cama";
+  return "";}
+function clRead(){const f=$("clForm");if(!f)return clDraft;const d={ramo:f.ramo.value,tipo:f.tipo.value,titulo:f.titulo.value,c:{}};
+  for(const [k] of (CTIPOS[d.tipo]||CTIPOS.otro).f){const x=f.querySelector(`[name="c_${k}"]`);if(x)d.c[k]=x.value}return d}
+function renderClin(){
+  const box=$("nClBox");if(!box)return;
+  if(clEdit){const d=clDraft||{ramo:RAMOS[0],tipo:"sindrome",titulo:"",c:{}};const T0=CTIPOS[d.tipo]||CTIPOS.otro;
+    box.innerHTML=`<form id="clForm" class="clform" autocomplete="off">
+      <div class="clpriv">🔒 Solo aprendizaje: <b>sin nombres, RUT, fichas, fotos ni nada que identifique a una persona</b>. Si escribes algo así, no lo guardo.</div>
+      <div class="row"><label>Ramo<select name="ramo">${RAMOS.map(r=>`<option ${r===d.ramo?"selected":""}>${esc(r)}</option>`).join("")}</select></label>
+      <label>Tipo<select name="tipo">${Object.entries(CTIPOS).map(([k,t])=>`<option value="${k}" ${k===d.tipo?"selected":""}>${t.e} ${esc(t.l)}</option>`).join("")}</select></label></div>
+      <label>Título<input name="titulo" required maxlength="120" value="${esc(d.titulo)}" placeholder="${d.tipo==="farmaco"?"Enalapril":d.tipo==="signo"?"Signo de Murphy":d.tipo==="tecnica"?"Lavado quirúrgico":"Insuficiencia cardiaca"}"></label>
+      ${T0.f.map(([k,l])=>`<label>${esc(l)}<textarea name="c_${k}" rows="2" maxlength="3000">${esc((d.c||{})[k]||"")}</textarea></label>`).join("")}
+      <p class="small" id="clMsg" role="status"></p>
+      <div class="clacts"><button class="btn">Guardar</button><button type="button" class="pill" data-clcancel="1">Cancelar</button>${clEdit!=="new"?`<button type="button" class="pill" data-clcards="1">🗂 Crear tarjetas</button>${clDel?`<button type="button" class="linkbtn danger" data-cldel="1">Sí, borrar</button><button type="button" class="linkbtn" data-clno="1">No</button>`:`<button type="button" class="linkbtn" data-clask="1">Borrar</button>`}`:""}</div></form>`;
+    return}
+  const q=norm(clQ);const L=Object.entries(clinico).map(([id,x])=>({id,...x})).filter(x=>!q||norm([x.titulo,x.ramo,...Object.values(x.c||{})].join(" ")).includes(q));
+  const ramos=RAMOS.filter(r=>L.some(x=>x.ramo===r));
+  box.innerHTML=`<div class="clbar"><button class="btn" data-clnew="1">＋ Nueva entrada</button><input id="clQ" type="search" placeholder="Buscar en el cuaderno" value="${esc(clQ)}" aria-label="Buscar en el cuaderno"></div>
+  ${!Object.keys(clinico).length?`<div class="status">Aquí vas armando tu cuaderno de 3.º: síndromes, signos, fármacos, técnicas y casos para aprender. Cada entrada puede convertirse en tarjetas con un toque.</div>`:
+   !L.length?`<div class="status">Nada coincide con «${esc(clQ)}».</div>`:
+   `<div class="fold">${ramos.map(r=>{const xs=L.filter(x=>x.ramo===r).sort((a,b)=>String(a.titulo).localeCompare(String(b.titulo)));
+     return `<div class="foldc" style="${cvars(r)}"><b>${esc(r)}</b><span class="sub">${xs.length} ${xs.length===1?"entrada":"entradas"}</span><div class="temas">${xs.map(x=>`<div class="temarow"><span class="tn"><b>${(CTIPOS[x.tipo]||CTIPOS.otro).e} ${esc(x.titulo)}</b><span>${esc((CTIPOS[x.tipo]||CTIPOS.otro).l)} · ${esc(shortDate(x.fecha||TODAY))}${x.tarjetas?" · 🗂 "+x.tarjetas+" tarjetas":""}</span></span><button class="gobtn" data-cledit="${esc(x.id)}">Abrir</button></div>`).join("")}</div></div>`}).join("")}</div>`}`;
+}
+document.addEventListener("change",e=>{if(e.target.closest("#clForm select[name=tipo]")){clDraft=clRead();renderClin()}});
+document.addEventListener("input",e=>{if(e.target.id==="clQ"){clQ=e.target.value;const p=e.target.selectionStart;renderClin();const n=$("clQ");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}}});
+document.addEventListener("click",e=>{
+  if(!e.target.closest("#nClBox"))return;
+  if(e.target.closest("[data-clnew]")){clEdit="new";clDraft=null;clDel=false;renderClin();return}
+  const ed=e.target.closest("[data-cledit]");if(ed){const x=clinico[ed.dataset.cledit];if(x){clEdit=ed.dataset.cledit;clDraft={...x,c:{...(x.c||{})}};clDel=false;renderClin()}return}
+  if(e.target.closest("[data-clcancel]")){clEdit=null;clDraft=null;renderClin();return}
+  if(e.target.closest("[data-clask]")){clDraft=clRead();clDel=true;renderClin();return}
+  if(e.target.closest("[data-clno]")){clDraft=clRead();clDel=false;renderClin();return}
+  if(e.target.closest("[data-cldel]")&&db){const id=clEdit;delete clinico[id];db.collection("clinico").doc(id).delete().catch(()=>{});clEdit=null;clDraft=null;renderClin();return}
+  if(e.target.closest("[data-clcards]")&&db){const d=clRead(),T0=CTIPOS[d.tipo]||CTIPOS.otro;let n=0;
+    for(const [k,l] of T0.f){const a=String((d.c||{})[k]||"").trim();if(!a||datoPersonal(a))continue;
+      const id=`cc-${clEdit}-${k}`;db.collection("tarjetas").doc(id).set({q:`${d.titulo}: ${l.toLowerCase()}`,a,materia:d.ramo,mazo:"Cuaderno · "+d.ramo,tema:d.titulo}).catch(()=>{});n++}
+    if(n&&clinico[clEdit]){clinico[clEdit]={...clinico[clEdit],tarjetas:n};db.collection("clinico").doc(clEdit).update({tarjetas:n}).catch(()=>{})}
+    const m=$("clMsg");if(m)m.textContent=n?`Listo: ${n} ${n===1?"tarjeta":"tarjetas"} en Tarjetas → «Cuaderno · ${d.ramo}».`:"Llena al menos un campo para crear tarjetas.";return}
+});
+document.addEventListener("submit",e=>{const f=e.target.closest("#clForm");if(!f)return;e.preventDefault();if(!db)return;
+  const d=clRead();d.titulo=d.titulo.trim();if(!d.titulo)return;
+  const malo=datoPersonal([d.titulo,...Object.values(d.c)].join(" "));
+  if(malo){$("clMsg").textContent=`Parece que escribiste ${malo}. Quítalo: el cuaderno es solo para aprender, sin datos de personas.`;return}
+  const id=clEdit==="new"?"cl-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5):clEdit;
+  const doc={...(clinico[id]||{}),ramo:d.ramo,tipo:d.tipo,titulo:d.titulo,c:d.c,fecha:(clinico[id]||{}).fecha||TODAY};
+  clinico[id]=doc;db.collection("clinico").doc(id).set(doc).catch(()=>{});clEdit=null;clDraft=null;renderClin()});
+nSubSync();
 /* apuntes: ideas y notas libres (coleccion "apuntes") */
 let apuntes={},apEdit=null,apBorrar=null;
 function renderApuntes(){
@@ -2977,6 +3053,7 @@ renderAll();tick();
   sub("resmeta",m=>{resmeta=m;if(!rOpen)renderRes()});
   sub("apuntes",m=>{apuntes=m;renderApuntes()});
   sub("habitos",m=>{habReg=m;renderHab()});
+  sub("clinico",m=>{clinico=m;if(!clEdit)renderClin()});
   sub("ajustes",m=>{ajustes=m.general||{};aplicaEstilo();revisarDormir();if(AJ)renderAjustes();const c=Number(ajustes.cap);if(c>0){cap=c;try{localStorage.setItem("cap",c)}catch(_){}}if(loaded)renderAll()});
   sub("srs",m=>{srs=m;buildCards(true)});
   db.collection("tarjetas").onSnapshot(snap=>{cLoaded=true;cards=snap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.q&&c.a);buildCards(true)},()=>{cLoaded=true;renderCards()});
