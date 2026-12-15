@@ -2013,7 +2013,7 @@ function renderPomo(){
   if(!loaded){el.hidden=true;return}
   if(!t||!t.load){el.hidden=false;el.innerHTML=`<img class="stk" id="stkPomo" alt=""><div class="pm"><div class="pmtop"><b>${findeLibre()&&esFinde(TODAY)?"Finde libre":"Hoy sin bloques"}</b></div><div class="pmstate" id="pmState">${findeLibre()&&esFinde(TODAY)?"Descansa, te lo ganaste.":"Descansa o adelanta lo que más te cueste."}</div>${salaBtn()}</div>`;const i0=$("stkPomo");if(i0)i0.src=STK_POMO||($("stkToday")&&$("stkToday").src)||"";el.dataset.h=0;el.dataset.t=0;return}
   const pend=t.blocks.filter(b=>b.kind!=="eval"&&!(b.kind==="learn"?b.topics.every(x=>P(b.ev.id,x).aprendido):done[b.id])).reduce((m,b)=>m+b.min,0);
-  const tot=Math.max(1,pomos(t.load)),hechos=Math.max(0,Math.min(tot,pomos(Math.max(0,t.load-pend))));
+  const tot=Math.max(1,pomos(t.load)),hm=Math.max(0,t.load-pend),hechos=hm>=t.load?tot:Math.min(tot,Math.round(hm/50));
   el.hidden=false;
   el.innerHTML=`<img class="stk" id="stkPomo" alt=""><div class="pm">
     <div class="pmtop"><b>${hechos} de ${tot} pomodoros</b><span class="small">hoy</span></div>
