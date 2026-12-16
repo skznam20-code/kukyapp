@@ -1225,6 +1225,7 @@ function capFor(k){
   if(k===TODAY){const n=new Date(),now=n.getHours()*60+n.getMinutes();const corte=(EXDATES.has(addDays(k,1))?21:22)*60;c=Math.min(c,Math.max(0,(corte-now)*0.8))}
   return Math.round(c);
 }
+const porTema=()=>[1,2,3].includes(Number(ajustes.porTema))?Number(ajustes.porTema):2;
 function buildPlan(){
   const days={};BLK={};SINESPACIO=[];
   const get=k=>days[k]||(days[k]={load:0,blocks:[]});
@@ -1261,7 +1262,7 @@ function buildPlan(){
   study.sort((a,b)=>(a.e.prioridad==="maxima"?0:1)-(b.e.prioridad==="maxima"?0:1));
   for(const {e,span,total} of study){
     const topics=topicsOf(e);
-    const per=Math.min(150,Math.max(50,Math.round(total*0.65/topics.length/50)*50));
+    const per=Math.max(porTema()*50,Math.min(150,Math.max(50,Math.round(total*0.65/topics.length/50)*50)));
     const anticipa=e.prioridad==="alta"||e.prioridad==="maxima"||MEMO.test([e.materia,e.titulo,...(e.temas||[])].join(" "));
     const learnSpan=Math.max(1,span>=3?span-1:span);
     const learnStart=Math.min(ajustes.skip===TODAY&&learnSpan>1?1:0,learnSpan-1);
@@ -1342,7 +1343,7 @@ function blockHTML(b,day){
   let title,detail;
   let tHTML=null;
   if(b.kind==="learn"||b.kind==="review")tHTML=tchips(b.topics);
-  if(b.kind==="learn"){title=b.topics.join(" · ");detail=b.topics.length>1?"Un tema por pomodoro: 50 min de estudio y 10 de descanso. Al final, anota 3 preguntas por tema.":"Lee, resume con tus palabras y arma 3 a 5 preguntas tipo tarjeta."}
+  if(b.kind==="learn"){title=b.topics.join(" · ");detail=b.min>=100&&b.topics.length===1?`${Math.round(b.min/50)} pomodoros para este tema: lee el capítulo con calma, resume con tus palabras y arma 3 a 5 preguntas.`:b.topics.length>1?"Un tema por pomodoro: 50 min de estudio y 10 de descanso. Al final, anota 3 preguntas por tema.":"Lee, resume con tus palabras y arma 3 a 5 preguntas tipo tarjeta."}
   else if(b.kind==="review"){title=b.topics.join(" · ");detail="Mini repaso de 10 a 15 min: responde tus tarjetas sin mirar apuntes y marca las que fallas. Puedes juntar varios en un pomodoro."}
   else if(b.kind==="task"){title="Avanzar: "+e.titulo;detail=(e.notas?e.notas+". ":"")+(b.day===addDays(e.fecha,-1)?"Se entrega mañana: termina y revisa que esté completa.":"Avanza un poco para no dejarla para el final.")+" A tu ritmo, sin tiempo fijo."}
   else if(b.kind==="sim"){title="Simulacro de "+e.titulo;detail="Preguntas tipo examen con tiempo, sin apuntes. Lo que falles va directo a tu repaso de mañana."}
@@ -3193,6 +3194,7 @@ function renderAjustes(){
     <label class="setting" style="margin-bottom:6px"><input type="checkbox" data-finde ${findeLibre()?"checked":""}> Fines de semana libres</label>
     <label class="setting" style="margin-bottom:10px"><input type="checkbox" data-habito ${haceHabito()?"checked":""}> Un ratito de repaso los días que no toca nada</label>
     <div class="setrow"><span class="small" style="font-weight:700">🗂 Tarjetas por día, como máximo</span><span class="seg">${[15,30,50].map(n=>`<button aria-pressed="${topeHoy()===n}" data-tope="${n}">${n}</button>`).join("")}</span></div>
+    <div class="setrow"><span class="small" style="font-weight:700">📖 Pomodoros por tema</span><span class="seg">${[1,2,3].map(n=>`<button aria-pressed="${porTema()===n}" data-portema="${n}">${n}</button>`).join("")}</span></div>
     <div class="setrow"><span class="small" style="font-weight:700">🍅 Mi pomodoro</span><span class="seg">${Object.entries(POMOS).map(([k,[a,b]])=>`<button aria-pressed="${String(ajustes.pomo||"50")===k}" data-pomodur="${k}">${a}/${b}</button>`).join("")}</span></div>
     <label class="setting" style="margin-bottom:10px"><input type="checkbox" data-foco ${ajustes.foco!==false?"checked":""}> Al empezar un pomodoro, pantalla completa y sin distracciones</label>
     <p class="setlbl">⏰ Recordatorios</p>
@@ -3260,6 +3262,8 @@ document.addEventListener("click",e=>{
   if(lt){ajustes={...ajustes,letra:lt.dataset.letra};aplicaEstilo();saveAjustes();renderAjustes();return}
   const ct=e.target.closest("#ajDlg [data-contraste]");
   if(ct){ajustes={...ajustes,contraste:ct.checked};aplicaEstilo();saveAjustes();renderAjustes();return}
+  const pt=e.target.closest("#ajDlg [data-portema]");
+  if(pt){ajustes={...ajustes,porTema:Number(pt.dataset.portema)};saveAjustes();renderAjustes();renderAll();return}
   const tp=e.target.closest("#ajDlg [data-tope]");
   if(tp){ajustes={...ajustes,tope:Number(tp.dataset.tope)};saveAjustes();renderAjustes();buildCards(true);renderAll();return}
   const pd=e.target.closest("#ajDlg [data-pomodur]");
