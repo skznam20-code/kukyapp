@@ -2974,15 +2974,19 @@ function jHeadHTML(){
   return `<div class="jhead"><div class="jtop"><span class="jlvl">★ Nivel ${lv}</span>${jst.racha>0?`<span class="jstreak">🔥 ${jst.racha} ${jst.racha===1?"día":"días"} seguidos</span>`:""}<span class="jxp">${en} / 250 XP</span></div><div class="jbar"><i style="width:${Math.round(en/250*100)}%"></i></div></div>`;
 }
 /* ---- armar una sesión ---- */
+let JTEMA=null;
+const jOk=(g,materia)=>(!materia||g.materia===materia)&&(!JTEMA||(g.tema||"")===JTEMA);
+const jPool=modo=>modo==="quiz"?banco:jItems(modo);
+function jTemas(modo,materia){const n={};for(const g of jPool(modo))if(g.materia===materia&&g.tema)n[g.tema]=(n[g.tema]||0)+(modo==="caso"?((g.datos&&g.datos.preguntas)||[]).length:1);return Object.entries(n).sort((a,b)=>a[0].localeCompare(b[0]))}
 function jStart(modo,materia){
   const M=MODOS.find(m=>m.k===modo)||{xp:5};
   if(modo==="quiz"||modo==="caso"){
     let qs=[];
     if(modo==="quiz"){
-      qs=banco.filter(b=>!materia||b.materia===materia).map(b=>({vineta:b.vineta||"",q:b.q,ops:b.ops||[],ok:Number(b.ok)||0,exp:b.exp||"",tema:b.tema||b.materia}));
+      qs=banco.filter(b=>jOk(b,materia)).map(b=>({vineta:b.vineta||"",q:b.q,ops:b.ops||[],ok:Number(b.ok)||0,exp:b.exp||"",tema:b.tema||b.materia}));
     }else{
       for(const g of jItems("caso")){
-        if(materia&&g.materia!==materia)continue;
+        if(!jOk(g,materia))continue;
         for(const p of (g.datos.preguntas||[]))qs.push({vineta:g.datos.vineta||"",q:p.q,ops:p.ops||[],ok:Number(p.ok)||0,exp:p.exp||"",tema:g.tema||g.materia,titulo:g.titulo});
       }
     }
@@ -2991,14 +2995,14 @@ function jStart(modo,materia){
     if(!qs.length)return;
     J={modo,materia,xpu:M.xp,qs,i:0,pick:null,score:0,fails:[],fin:false};
   }else if(modo==="burbujas"){
-    const pool=jItems("burbujas").filter(g=>!materia||g.materia===materia);
+    const pool=jItems("burbujas").filter(g=>jOk(g,materia));
     if(!pool.length)return;
     const g=pool[Math.floor(Math.random()*pool.length)];
     const si=jmix(g.datos.si||[]).slice(0,7),no=jmix(g.datos.no||[]).slice(0,5);
     J={modo,materia,xpu:M.xp,g,regla:g.datos.regla||g.titulo||"",bolas:jmix(si.map(t=>({t,ok:true})).concat(no.map(t=>({t,ok:false})))),vidas:3,pops:0,seg:45,score:0,fails:[],fin:false,tema:g.tema||g.materia};
     clearInterval(jTimer);jTimer=setInterval(()=>{if(!J||J.modo!=="burbujas"||J.fin)return clearInterval(jTimer);J.seg--;if(J.seg<=0){J.fin=true;jFinish()}else{const e=$("jSeg");if(e)e.textContent=J.seg+" s"}},1000);
   }else{
-    const pool=jmix(jItems(modo).filter(g=>!materia||g.materia===materia)).slice(0,5);
+    const pool=jmix(jItems(modo).filter(g=>jOk(g,materia))).slice(0,5);
     if(!pool.length)return;
     J={modo,materia,xpu:M.xp,pool,r:0,score:0,fails:[],fin:false};
     jRound();
@@ -3013,6 +3017,7 @@ function jRound(){
   if(J.modo==="huecos"){J.txt=String(g.datos.texto||"");J.resp=g.datos.respuestas||[];J.ops=jmix((g.datos.opciones&&g.datos.opciones.length?g.datos.opciones:J.resp).slice());J.fill=J.resp.map(()=>null);J.sel=0}
 }
 function jPlayHTML(){
+  if(J.elegirTema)return `<div class="jplay"><p class="jq">¿Qué tema de ${esc(J.materia)}?</p><div class="jchips"><button class="jchip" data-jtema="">Todos</button>${J.elegirTema.map(([t,n])=>`<button class="jchip" data-jtema="${esc(t)}">${esc(t)} <small>· ${n}</small></button>`).join("")}</div><div class="jacts"><button class="linkbtn" data-jsalir>Volver</button></div></div>`;
   if(J.elegir)return `<div class="jplay"><p class="jq">¿De qué materia?</p><div class="jchips">${["Todas",...J.elegir].map(m=>`<button class="jchip" data-jmat="${esc(m)}">${esc(m)}</button>`).join("")}</div><div class="jacts"><button class="linkbtn" data-jsalir>Volver</button></div></div>`;
   if(J.fin)return jResHTML();
   if(J.modo==="quiz"||J.modo==="caso")return jQHTML();
@@ -3075,17 +3080,18 @@ function jFinish(){
 function jAfter(){}
 
 /* ---------- eventos del modo juego ---------- */
-function jPick(modo){
+function jPick(modo){JTEMA=null;
   if(modo==="fichas"){$("tab-cards").click();return}
   const mats=jMaterias(modo);
-  if(mats.length<=1)return jStart(modo,mats[0]||null);
+  if(mats.length<=1){const ts=mats[0]?jTemas(modo,mats[0]):[];if(ts.length>1){J={modo,materia:mats[0],elegirTema:ts,fin:false};return renderJuegos()}return jStart(modo,mats[0]||null)}
   J={modo,elegir:mats,fin:false};renderJuegos();
 }
 $("jBody").addEventListener("click",e=>{
   const m=e.target.closest("[data-jmodo]");if(m)return jPick(m.dataset.jmodo);
   if(e.target.closest("[data-jsalir]")){clearInterval(jTimer);J=null;return renderJuegos()}
   if(!J)return;
-  const mt=e.target.closest("[data-jmat]");if(mt){const v=mt.dataset.jmat;return jStart(J.modo,v==="Todas"?null:v)}
+  const mt=e.target.closest("[data-jmat]");if(mt){const v=mt.dataset.jmat;JTEMA=null;if(v!=="Todas"){const ts=jTemas(J.modo,v);if(ts.length>1){J={modo:J.modo,materia:v,elegirTema:ts,fin:false};return renderJuegos()}}return jStart(J.modo,v==="Todas"?null:v)}
+  const tm=e.target.closest("[data-jtema]");if(tm&&J.elegirTema){JTEMA=tm.dataset.jtema||null;return jStart(J.modo,J.materia)}
   if(e.target.closest("[data-jotra]"))return jStart(J.modo,J.materia);
   if(e.target.closest("[data-jrepaso]")){J.qs=J.fails.map(f=>f.orig).filter(Boolean);J.i=0;J.pick=null;J.score=0;J.fails=[];J.fin=false;return renderJuegos()}
   const o=e.target.closest("[data-jopt]");
