@@ -2063,6 +2063,198 @@
     ],
     "exp": "Después del lavado, las manos van siempre por sobre los codos y por delante del cuerpo: nada por debajo de la cintura sigue siendo estéril."
    }
+  },
+  "j-vent-01": {
+   "datos": {
+    "items": [
+     "El diafragma se contrae y baja (y los intercostales externos elevan las costillas)",
+     "Aumenta el volumen del tórax",
+     "La presión pleural cae de unos −5 a unos −7,5 cmH₂O",
+     "Los alvéolos se expanden y la presión alveolar baja a cerca de −1 cmH₂O",
+     "Entra aire hasta que la presión alveolar vuelve a 0 (≈ 500 mL de volumen corriente)",
+     "El diafragma se relaja y el retroceso elástico saca el aire (presión alveolar ≈ +1 cmH₂O)"
+    ],
+    "pregunta": "Ordena lo que pasa en una inspiración tranquila"
+   },
+   "materia": "Fisiología",
+   "tema": "Ventilación e intercambio gaseoso",
+   "tipo": "orden",
+   "titulo": "Así entra el aire"
+  },
+  "j-vent-02": {
+   "datos": {
+    "pares": [
+     [
+      "Volumen corriente",
+      "500 mL"
+     ],
+     [
+      "Volumen de reserva inspiratoria",
+      "3.000 mL"
+     ],
+     [
+      "Volumen de reserva espiratoria",
+      "1.100 mL"
+     ],
+     [
+      "Volumen residual",
+      "1.200 mL"
+     ],
+     [
+      "Capacidad residual funcional",
+      "2.300 mL"
+     ],
+     [
+      "Capacidad vital",
+      "4.600 mL"
+     ],
+     [
+      "Capacidad pulmonar total",
+      "5.800 mL"
+     ]
+    ],
+    "pregunta": "Une cada volumen o capacidad con su valor típico (adulto joven)"
+   },
+   "materia": "Fisiología",
+   "tema": "Ventilación e intercambio gaseoso",
+   "tipo": "pares",
+   "titulo": "Volúmenes y capacidades"
+  },
+  "j-vent-03": {
+   "datos": {
+    "exp": "El vapor de agua (47 mmHg) diluye el aire inspirado, y la mezcla con el aire que queda en el alvéolo baja la PO₂ a 104. Por eso el O₂ difunde hacia la sangre con una diferencia de unos 64 mmHg, y el CO₂ sale con solo unos 5 mmHg porque difunde unas 20 veces más rápido.",
+    "opciones": [
+     "149",
+     "160",
+     "104",
+     "95",
+     "40",
+     "45",
+     "40",
+     "27"
+    ],
+    "respuestas": [
+     "149",
+     "104",
+     "40",
+     "40",
+     "45"
+    ],
+    "texto": "El aire inspirado humidificado tiene una PO₂ de ___ mmHg. En el alvéolo la PO₂ baja a ___ mmHg y la PCO₂ es ___ mmHg. La sangre venosa llega al capilar pulmonar con PO₂ de ___ mmHg y PCO₂ de ___ mmHg."
+   },
+   "materia": "Fisiología",
+   "tema": "Ventilación e intercambio gaseoso",
+   "tipo": "huecos",
+   "titulo": "Presiones parciales clave"
+  },
+  "j-vent-04": {
+   "datos": {
+    "no": [
+     "Edema intersticial",
+     "Fibrosis pulmonar",
+     "Enfisema (se pierden tabiques)",
+     "Mayor peso molecular del gas",
+     "Resección de un pulmón"
+    ],
+    "regla": "lo que AUMENTA la difusión a través de la membrana respiratoria",
+    "si": [
+     "Mayor área de membrana",
+     "Mayor diferencia de presión parcial",
+     "Mayor solubilidad del gas",
+     "Membrana más delgada",
+     "Ejercicio (se abren más capilares)"
+    ]
+   },
+   "materia": "Fisiología",
+   "tema": "Ventilación e intercambio gaseoso",
+   "tipo": "burbujas",
+   "titulo": "¿Ayuda o frena la difusión?"
+  },
+  "j-vent-05": {
+   "datos": {
+    "pares": [
+     [
+      "Alvéolo ventilado sin flujo de sangre (TEP)",
+      "V/Q infinito: espacio muerto fisiológico"
+     ],
+     [
+      "Alvéolo perfundido pero sin aire (atelectasia)",
+      "V/Q = 0: cortocircuito (shunt)"
+     ],
+     [
+      "Vértice pulmonar de pie",
+      "V/Q alto (más ventilación que perfusión)"
+     ],
+     [
+      "Base pulmonar de pie",
+      "V/Q bajo (más perfusión que ventilación)"
+     ],
+     [
+      "Valor ideal de todo el pulmón",
+      "V/Q ≈ 0,8"
+     ]
+    ],
+    "pregunta": "Une cada situación con su relación V/Q"
+   },
+   "materia": "Fisiología",
+   "tema": "Ventilación e intercambio gaseoso",
+   "tipo": "pares",
+   "titulo": "Ventilación y perfusión"
+  },
+  "j-vent-06": {
+   "datos": {
+    "preguntas": [
+     {
+      "exp": "La fibrosis engrosa el intersticio. Según la ley de Fick, la difusión es inversamente proporcional al grosor de la membrana.",
+      "ok": 0,
+      "ops": [
+       "Membrana respiratoria engrosada: menor capacidad de difusión",
+       "Hipoventilación alveolar",
+       "Aumento del espacio muerto anatómico",
+       "Baja PO₂ del aire inspirado"
+      ],
+      "q": "¿Qué mecanismo explica principalmente su hipoxemia?"
+     },
+     {
+      "exp": "En reposo el O₂ se equilibra en el primer tercio del capilar (~0,25 de 0,75 s). Con el gasto cardíaco alto del ejercicio, el tiempo de tránsito se acorta y una membrana enferma ya no alcanza.",
+      "ok": 0,
+      "ops": [
+       "La sangre pasa menos tiempo en el capilar y no alcanza a equilibrarse",
+       "Baja la presión pleural",
+       "Aumenta el volumen residual",
+       "El CO₂ desplaza al O₂ de la hemoglobina"
+      ],
+      "q": "¿Por qué empeora con el ejercicio?"
+     },
+     {
+      "exp": "El CO₂ es mucho más soluble y difunde mejor. Además, la hipoxemia y los receptores del intersticio aumentan la ventilación y bajan la PaCO₂.",
+      "ok": 0,
+      "ops": [
+       "El CO₂ difunde unas 20 veces más rápido que el O₂, y la hipoxemia lo hace hiperventilar",
+       "El CO₂ no atraviesa la membrana",
+       "Los riñones eliminan el CO₂",
+       "El surfactante atrapa el CO₂"
+      ],
+      "q": "¿Por qué su PaCO₂ no está alta?"
+     },
+     {
+      "exp": "La fibrosis es un patrón restrictivo: el pulmón es rígido, cuesta más inflarlo y bajan la CV y la CPT.",
+      "ok": 0,
+      "ops": [
+       "Disminuida: el pulmón está rígido",
+       "Aumentada, como en el enfisema",
+       "Normal",
+       "Infinita"
+      ],
+      "q": "¿Cómo está la distensibilidad (compliance) de su pulmón?"
+     }
+    ],
+    "vineta": "Hombre de 62 años con fibrosis pulmonar. Disnea progresiva al esfuerzo. En reposo: PaO₂ 72 mmHg, PaCO₂ 36 mmHg. Al caminar en la prueba de esfuerzo la saturación cae de 94 % a 86 %. La espirometría muestra capacidad vital y capacidad pulmonar total bajas."
+   },
+   "materia": "Fisiología",
+   "tema": "Ventilación e intercambio gaseoso",
+   "tipo": "caso",
+   "titulo": "Caso: se ahoga al subir escaleras"
   }
  },
  "quiz": {
@@ -2923,6 +3115,110 @@
    ],
    "ok": 0,
    "exp": "La salida, antes de que el paciente deje el pabellón, incluye recuento, rotulado de muestras y plan de recuperación."
+  },
+  "q-vent-01": {
+   "exp": "(500 − 150) × 12 = 4.200 mL/min. La ventilación minuto sería 6 L/min, pero no todo ese aire llega a los alvéolos.",
+   "materia": "Fisiología",
+   "ok": 0,
+   "ops": [
+    "4,2 L/min",
+    "6 L/min",
+    "1,8 L/min",
+    "7,8 L/min"
+   ],
+   "q": "Con un volumen corriente de 500 mL, un espacio muerto de 150 mL y 12 respiraciones por minuto, la ventilación alveolar es:",
+   "tema": "Ventilación e intercambio gaseoso"
+  },
+  "q-vent-02": {
+   "exp": "El volumen residual nunca sale del pulmón. Por eso tampoco se miden con espirometría la CRF ni la CPT: se usa dilución de helio o pletismografía.",
+   "materia": "Fisiología",
+   "ok": 0,
+   "ops": [
+    "Volumen residual",
+    "Volumen corriente",
+    "Capacidad vital",
+    "Volumen de reserva inspiratoria"
+   ],
+   "q": "¿Qué volumen NO se puede medir con una espirometría simple?",
+   "tema": "Ventilación e intercambio gaseoso"
+  },
+  "q-vent-03": {
+   "exp": "Los neumocitos tipo II secretan surfactante, rico en dipalmitoilfosfatidilcolina, que reduce la tensión superficial.",
+   "materia": "Fisiología",
+   "ok": 0,
+   "ops": [
+    "Neumocitos tipo II",
+    "Neumocitos tipo I",
+    "Macrófagos alveolares",
+    "Células caliciformes"
+   ],
+   "q": "¿Qué células producen el surfactante?",
+   "tema": "Ventilación e intercambio gaseoso"
+  },
+  "q-vent-04": {
+   "exp": "A menor radio, mayor presión de colapso. El surfactante baja más la tensión en los alvéolos pequeños y los estabiliza.",
+   "materia": "Fisiología",
+   "ok": 0,
+   "ops": [
+    "Colapsarse y vaciarse en uno más grande",
+    "Hincharse más que uno grande",
+    "Mantener su tamaño",
+    "Llenarse de líquido solo si es grande"
+   ],
+   "q": "Según la ley de Laplace (P = 2T/r), sin surfactante un alvéolo pequeño tendería a:",
+   "tema": "Ventilación e intercambio gaseoso"
+  },
+  "q-vent-05": {
+   "exp": "Es negativa porque el pulmón tiende a retraerse y la pared torácica a expandirse. En la inspiración baja a unos −7,5 cmH₂O.",
+   "materia": "Fisiología",
+   "ok": 0,
+   "ops": [
+    "Unos −5 cmH₂O",
+    "0 cmH₂O",
+    "Unos +5 cmH₂O",
+    "Unos −30 cmH₂O"
+   ],
+   "q": "¿Cuánto vale la presión pleural al final de una espiración tranquila?",
+   "tema": "Ventilación e intercambio gaseoso"
+  },
+  "q-vent-06": {
+   "exp": "Cerca del 2 % de la sangre (circulación bronquial, venas de Tebesio) no se oxigena y se mezcla con la sangre ya oxigenada.",
+   "materia": "Fisiología",
+   "ok": 0,
+   "ops": [
+    "Por la mezcla venosa del shunt fisiológico (venas bronquiales)",
+    "Porque el O₂ difunde mal en reposo",
+    "Porque la hemoglobina libera O₂ en el pulmón",
+    "Por el espacio muerto anatómico"
+   ],
+   "q": "¿Por qué la PO₂ arterial (≈95 mmHg) es algo menor que la alveolar (≈104 mmHg)?",
+   "tema": "Ventilación e intercambio gaseoso"
+  },
+  "q-vent-07": {
+   "exp": "Es la respuesta opuesta a la de la circulación sistémica. Mejora la relación V/Q, pero si es generalizada (en la altura) produce hipertensión pulmonar.",
+   "materia": "Fisiología",
+   "ok": 0,
+   "ops": [
+    "Desvía la sangre desde los alvéolos mal ventilados hacia los bien ventilados",
+    "Aumenta la perfusión de los alvéolos con poco O₂",
+    "Dilata los bronquios",
+    "Reduce la ventilación del vértice"
+   ],
+   "q": "¿Qué hace la vasoconstricción pulmonar hipóxica?",
+   "tema": "Ventilación e intercambio gaseoso"
+  },
+  "q-vent-08": {
+   "exp": "El broncoespasmo reduce el radio de la vía aérea, y la resistencia aumenta con la cuarta potencia de esa reducción (Poiseuille). Cuesta más sacar el aire.",
+   "materia": "Fisiología",
+   "ok": 0,
+   "ops": [
+    "Aumento de la resistencia de la vía aérea",
+    "Pérdida del surfactante",
+    "Aumento de la distensibilidad",
+    "Fibrosis del intersticio"
+   ],
+   "q": "¿Cuál es la principal causa del aumento del trabajo respiratorio en el asma?",
+   "tema": "Ventilación e intercambio gaseoso"
   }
  }
 }

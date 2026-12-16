@@ -249,6 +249,7 @@ body.enfoco{overflow:hidden}
 .mvf{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 10px;border:1.5px dashed var(--line);border-radius:999px;font-size:.82rem;font-weight:700;color:var(--muted);cursor:pointer;position:relative}
 .mvf input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .mvf:hover{border-color:var(--ta,var(--accent))}
+.encurso{border:1.5px solid var(--ta,var(--accent))!important;background:color-mix(in srgb,var(--ta,var(--accent)) 12%,var(--surface))!important}
 .dominio{background:linear-gradient(160deg,var(--ts),var(--surface) 60%);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 16px}
 .dominio>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.dominio>summary b{font-family:var(--display);color:var(--ta)}
 .dmleg{display:flex;align-items:center;gap:4px;font-size:.78rem;font-weight:800;color:var(--muted)}.dmleg i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-left:6px}
@@ -1364,8 +1365,8 @@ function dayHTML(k,{showEmpty=true,todoForm=false}={}){
   const d=plan[k];const load=d?d.load:0;
   const tag=k===TODAY?" · hoy":k===addDays(TODAY,1)?" · mañana":"";
   const lc=loadClass(load,k);
-  const loadTxt=load?(dayLoadTxt(load)+(lc==="l3"?" · sobre tu límite":"")):"libre";
-  const body=d&&d.blocks.length?d.blocks.map(b=>blockHTML(b,k)).join(""):(showEmpty?`<div class="free">${k<TODAY?"Sin registros este día.":"Día libre. Descansa o adelanta lo que más te cueste."}</div>`:"");
+  const loadTxt=load?(dayLoadTxt(load)+(lc==="l3"?" · sobre tu límite":"")):(enCurso(k)||"libre");
+  const body=(enCurso(k)?`<div class="free encurso"><b>${enCurso(k)}</b> · ${esc(enCursoTxt())}</div>`:"")+(d&&d.blocks.length?d.blocks.map(b=>blockHTML(b,k)).join(""):(showEmpty&&!enCurso(k)?`<div class="free">${k<TODAY?"Sin registros este día.":"Día libre. Descansa o adelanta lo que más te cueste."}</div>`:""));
   const cl=clasesDe(k);
   const clh=cl.length?`<div class="classes">Clases:${cl.map(c=>`<span><i>${esc(c.inicio)}</i> ${esc(c.materia)}</span>`).join("")}</div>`:"";
   const eve=k>=TODAY&&EXDATES.has(addDays(k,1))?`<div class="sleep">🌙 Mañana tienes examen: hoy el plan es más corto para que cierres el día temprano y duermas bien.</div>`:"";
@@ -1466,7 +1467,7 @@ function renderWk(){
     const cls=["wkd",k<TODAY?"past":"",k===TODAY?"wkhoy":"",libre?"finde":""].join(" ");
     h+=`<button class="${cls}" data-dopen="${k}" aria-label="${esc(longDate(k))}"><span class="wn">${DIAS[d.getDay()].slice(0,3)}</span><b>${d.getDate()}</b>
       ${evs.length?`<span class="wev">${evs.slice(0,2).map(e=>`<i style="${cvars(e.materia)}" title="${esc(e.titulo)}"></i>`).join("")}${esc(evs.length===1?(TIPO[evs[0].tipo]||"Evaluación"):evs.length+" evaluaciones")}</span>`:""}
-      ${pt?`<span class="wpo">🍅 ${ph}/${pt}</span><span class="wbar"><i style="width:${Math.round(ph/pt*100)}%"></i></span>`:`<span class="wpo wl">${libre?"🌿 libre":k<TODAY?"":"libre"}</span>`}
+      ${pt?`<span class="wpo">🍅 ${ph}/${pt}</span><span class="wbar"><i style="width:${Math.round(ph/pt*100)}%"></i></span>`:`<span class="wpo wl">${enCurso(k)||(libre?"🌿 libre":k<TODAY?"":"libre")}</span>`}
       ${ts.length?`<span class="wtd">📝 ${th}/${ts.length}</span>`:""}</button>`;
   }
   const tit=a.getMonth()===b.getMonth()?`${a.getDate()} al ${b.getDate()} de ${MESES[b.getMonth()]}`:`${a.getDate()} de ${MESES[a.getMonth()]} al ${b.getDate()} de ${MESES[b.getMonth()]}`;
@@ -1665,7 +1666,7 @@ function renderDayDlg(){
   const rel=DDAY===TODAY?"Hoy":DDAY===addDays(TODAY,1)?"Mañana":DDAY===addDays(TODAY,-1)?"Ayer":DDAY<TODAY?"Ya pasó":`En ${diff(TODAY,DDAY)} días`;
   const stk=($("stkPlan")&&$("stkPlan").src)||STK_POMO||"";
   box.innerHTML=`<div class="editCard dayCard"><div class="ddtop"><span class="ddrel">${rel}</span><div class="ddfecha"><b>${dd.getDate()}</b><span>${DIAS[dd.getDay()]}<br>${MESES[dd.getMonth()]}</span></div>${stk?`<img class="ddstk" src="${esc(stk)}" alt="">`:""}<div class="ddnav"><button class="nb" data-dnav="-1" aria-label="Día anterior">←</button><button class="nb" data-dnav="1" aria-label="Día siguiente">→</button><button class="nb" data-dclose="1" aria-label="Cerrar">✕</button></div>
-    <div class="ddchips">${libre&&!pt?`<span>🌿 Día libre</span>`:pt?`<span>🍅 ${pt} ${pt===1?"pomodoro":"pomodoros"}</span>`:`<span>☁️ Sin bloques</span>`}${evs.length?`<span class="ddev">📝 ${evs.length===1?esc(evs[0].titulo):evs.length+" evaluaciones"}</span>`:""}${cls.length?`<span>🏫 ${cls.length} ${cls.length===1?"clase":"clases"}</span>`:""}${ts.length?`<span>✅ ${ts.filter(t=>t.hecho).length}/${ts.length} en tu lista</span>`:""}</div></div>
+    <div class="ddchips">${enCurso(DDAY)?`<span class="encurso">${enCurso(DDAY)}</span>`:""}${libre&&!pt?`<span>🌿 Día libre</span>`:pt?`<span>🍅 ${pt} ${pt===1?"pomodoro":"pomodoros"}</span>`:(enCurso(DDAY)?"":`<span>☁️ Sin bloques</span>`)}${evs.length?`<span class="ddev">📝 ${evs.length===1?esc(evs[0].titulo):evs.length+" evaluaciones"}</span>`:""}${cls.length?`<span>🏫 ${cls.length} ${cls.length===1?"clase":"clases"}</span>`:""}${ts.length?`<span>✅ ${ts.filter(t=>t.hecho).length}/${ts.length} en tu lista</span>`:""}</div></div>
     <div class="ddbody">${dayHTML(DDAY,{todoForm:true})}</div></div>`;
   box.querySelector(".editCard").scrollTop=sc;
   if(foco!==null){const i=box.querySelector("form[data-tdadd] input");if(i){i.value=foco;i.focus()}}
@@ -1719,7 +1720,8 @@ function renderWeek(){
     const items=(CALF.cl?clasesDe(k).map(c=>`<div class="wb cl" style="${cvars(c.materia)}"><b>🏫 ${esc(horasTxt(c))}</b>${esc(c.materia)}</div>`).join(""):"")+(pd?pd.blocks:[]).filter(bk=>bk.kind==="eval"?CALF.ex:CALF.es).map(bk=>{const e=bk.ev;
       if(bk.kind==="eval")return `<div class="wb evx${e.hecho?" done":""}" style="${cvars(e.materia)}"><b>${esc(TIPO[e.tipo]||"Evaluación")}</b>${esc(e.titulo)}</div>`;
       return `<div class="wb${done[bk.id]?" done":""}" style="${cvars(e.materia)}"><b>${kindShort[bk.kind]} · ${bk.kind==="task"?"a tu ritmo":bk.min<40?fmtMin(bk.min):pomos(bk.min)+" pom."}</b>${esc(bk.kind==="learn"||bk.kind==="review"?bk.topics.join(" · "):e.materia)}</div>`}).join("");
-    h+=`<button class="${cls}" data-day="${k}"><span class="h"><span>${DIAS[d.getDay()].slice(0,3)}</span><b>${d.getDate()}</b></span><span class="list" style="display:flex;flex-direction:column;gap:4px">${items||`<span class="small">${k<TODAY?"":"libre"}</span>`}</span>${pd&&pd.load?`<span class="tot">${dayLoadTxt(pd.load)}</span>`:""}</button>`;
+    const ecw=enCurso(k)?`<div class="wb encurso"><b>${enCurso(k)}</b>${esc(enCursoTxt())}</div>`:"";
+    h+=`<button class="${cls}" data-day="${k}"><span class="h"><span>${DIAS[d.getDay()].slice(0,3)}</span><b>${d.getDate()}</b></span><span class="list" style="display:flex;flex-direction:column;gap:4px">${ecw}${(items||ecw)?items:`<span class="small">${k<TODAY?"":"libre"}</span>`}</span>${pd&&pd.load?`<span class="tot">${dayLoadTxt(pd.load)}</span>`:""}</button>`;
   }
   $("week").innerHTML=h;
 }
@@ -2287,7 +2289,11 @@ setInterval(revisarAviso,60000);
 /* ---------- temporizador pomodoro ---------- */
 let T=null;try{T=JSON.parse(localStorage.getItem("pomo")||"null")}catch(_){}
 if(T&&T.sala)T.fase=null;
-const saveT=()=>{try{localStorage.setItem("pomo",JSON.stringify(T))}catch(_){}};
+let _tOn=null;
+const saveT=()=>{try{localStorage.setItem("pomo",JSON.stringify(T))}catch(_){};const on=!!T;if(on!==_tOn){_tOn=on;setTimeout(()=>{try{renderCal();renderPlan();renderDayDlg()}catch(_){}},0)}};
+/* pomodoro en curso: hoy no debe decir «libre» */
+const enCurso=k=>k===TODAY&&T?(T.sala?"👯 Con Cami":T.mode==="study"?"⏱ Estudiando ahora":"☕ En descanso"):"";
+const enCursoTxt=()=>T?String(T.label||"").replace(/^Estudio:\s*/,""):"";
 let actx=null;
 function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=660;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+1.2);o.start();o.stop(actx.currentTime+1.2)}catch(_){}}
 /* la sala va con el reloj: de :00 a :50 estudio, de :50 a :00 descanso.
