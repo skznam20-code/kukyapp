@@ -211,7 +211,7 @@ body.enfoco{overflow:hidden}
 .lg i{font-style:normal;font-size:1.6rem;filter:grayscale(1);opacity:.5}.lg b{font-size:.78rem;line-height:1.2}.lg small{font-size:.68rem;color:var(--muted)}
 .lg.ok{opacity:1;border:1.5px solid var(--ta);background:linear-gradient(160deg,var(--ts),var(--surface))}.lg.ok i{filter:none;opacity:1}
 .lgp{width:80%;height:5px;background:var(--line);border-radius:99px;overflow:hidden}.lgp em{display:block;height:100%;background:var(--ta)}
-.kktoast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;z-index:70;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);transition:.35s ease;pointer-events:none}
+.kktoast{width:max-content;max-width:calc(100vw - 32px);text-align:center;position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;z-index:70;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;font-weight:800;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);transition:.35s ease;pointer-events:none}
 .kktoast.on{opacity:1;transform:translate(-50%,0)}
 .ambrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
 .ambrow button,.timer.focus .fan{font:700 .8rem var(--body);border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:99px;padding:5px 12px;cursor:pointer}
@@ -726,6 +726,12 @@ body.timing .wrap{padding-bottom:120px}
 .tmlist{display:grid;gap:4px;margin:0 0 12px}.tmrow{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.tmrow:last-child{border-bottom:0}
 .tmrow>i{font-style:normal;font-size:1.3rem;width:28px;text-align:center}.tmrow>span{flex:1;display:flex;align-items:baseline;gap:6px}.tmrow small{color:var(--muted);font-weight:700}.tmrow .pill{margin:0 0 0 4px}.tmno{opacity:.7}
 .tmacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+form.rotf{display:grid;gap:10px;margin:4px 0 8px;padding:0;border:0;background:none}.rotf p{margin:0}.rott{display:flex;gap:6px;flex-wrap:wrap}.rott .pill{min-height:44px}.rott .pill[aria-pressed=true]{background:var(--ok);color:var(--surface);border-color:var(--ok)}
+.rotl{display:flex;gap:8px}.rotl input{flex:1;min-width:0;font:inherit;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);background:var(--surface)}
+.rotd{margin:0 0 14px}.rotd .rotf{margin-top:10px}.clpd{margin:0 0 14px}
+.clver{display:grid;gap:10px;margin-top:12px;max-width:760px}.clver .chip{justify-self:start}.clver h3{margin:0;font-size:1.35rem;overflow-wrap:anywhere}.clver>p{margin:0}
+.clsec{display:block;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}.clsec b{display:block;margin:0 0 4px}.clsec p{margin:0;white-space:pre-line;line-height:1.55;overflow-wrap:anywhere}
+.clsec.tapa{border-style:dashed;cursor:pointer;min-height:56px}.clsec.tapa span{color:var(--muted);font-size:.86rem}
 .hoyfull{grid-column:1/-1}.recap h3 .nb{margin-left:auto}.recap{background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--ok) 10%,var(--surface)))}
 .mapa{margin:12px 0}.mapah{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px}
 .mapag{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:320px}.mapag span{font:700 .7rem var(--body);color:var(--muted);text-align:center}
@@ -1648,6 +1654,7 @@ function sugerencias(){const S=[];
   const fall=cards.filter(c=>srs[c.id]&&srs[c.id].int===0).length;
   const nErr=Object.keys(errores).length;
   if(nErr>=3)S.push({e:"🔁",t:`Tus ${nErr} errores`,d:"Lo que fallaste en preguntas y tarjetas. Cada uno se va cuando lo aciertas dos veces.",b:`<button class="btn" data-errores="1" data-ahclose="1">Repasarlos</button>`});
+  const cp=clPend();if(cp.length)S.push({e:"📥",t:`Completa «${cp[0].titulo}»`,d:`Lo anotaste en rotación. ${cp.length>1?`Tienes ${cp.length} por completar.`:"Con tu clase o tu libro al lado."}`,b:`<button class="btn" data-clir="${esc(cp[0].id)}">Completar</button>`});
   if(fall>=3)S.push({e:"💪",t:`Tus ${fall} falladas`,d:"Las que más te cuestan. Una pasada rápida y suben de nivel.",b:`<button class="btn" data-ahgo="fail" data-ahclose="1">Repasarlas</button>`});
   if(!S.length)S.push({e:"🌿",t:"Nada pendiente",d:"Vas al día. Un juego rápido o descansar también suma.",b:`<button class="btn" data-ahgo="juegos" data-ahclose="1">Jugar un rato</button>`});
   return S.slice(0,3)}
@@ -1928,8 +1935,9 @@ function renderHoy(){
   const cdH=`<div class="hoyc"><h3>🗂 Tarjetas</h3><p class="hbig"><b>${due}</b> para hoy${nFail?` · ${nFail} falladas`:""}</p>${due?`<button class="pill" data-ahgo="cards">Repasar</button>`:`<p class="small">¡Al día! ✨</p>`}</div>`;
   const tdH=`<div class="hoyc hoytodo">${todoHTML(TODAY,true)}</div>`;
   const foco=document.activeElement&&grid.contains(document.activeElement)&&document.activeElement.matches("form[data-tdadd] input")?document.activeElement.value:null;
-  const rc=recapHTML();
-  grid.innerHTML=(rc?rc.replace('class="hoyc recap"','class="hoyc recap hoyfull"'):"")+planH+clH+evH+cdH+tdH;
+  const rc=recapHTML(),fRot=!!(document.activeElement&&document.activeElement.matches("#hoyGrid form[data-rot] input"));
+  grid.innerHTML=(rc?rc.replace('class="hoyc recap"','class="hoyc recap hoyfull"'):"")+rotHTML()+planH+clH+evH+cdH+tdH;
+  if(fRot){const i=grid.querySelector("form[data-rot] input");if(i)i.focus()}
   if(foco!==null){const i=grid.querySelector("form[data-tdadd] input");if(i){i.value=foco;i.focus()}}
 }
 document.addEventListener("click",e=>{const g=e.target.closest("[data-hoyir]");if(g)irTab(g.dataset.hoyir)});
@@ -2917,7 +2925,7 @@ function bqIr(r){BQ=null;renderBusca();const g=r.go;
   else if(g.ev){irTab("evals");$("eProx").click()}
   else if(g.card){irTab("cards");const c=cards.find(x=>x.id===g.card);if(c){Q=null;fSet="t:"+matOf(c)+"|"+temaOf(c);fView="study";buildCards();const i=fList.findIndex(x=>x.id===c.id);if(i>=0){fI=i;fShown=false;renderCards()}}}
   else if(g.ap){irTab("notas");$("nAp").click();$("apQ").value="";renderApuntes()}
-  else if(g.cl){irTab("notas");$("nCl").click();const x=clinico[g.cl];if(x){clEdit=g.cl;clDraft={...x,c:{...(x.c||{})}};clDel=false;renderClin()}}
+  else if(g.cl){clAbrir(g.cl)}
   else if(g.day){openDay(g.day)}
   else if(g.tab){irTab(g.tab)}}
 $("srchBtn").onclick=()=>{BQ="";renderBusca()};
@@ -2942,16 +2950,38 @@ const CTIPOS={
   tecnica:{e:"🧤",l:"Técnica o procedimiento",f:[["ind","Indicación"],["mat","Materiales"],["pasos","Pasos"],["comp","Complicaciones"]]},
   caso:{e:"📋",l:"Caso educativo",f:[["motivo","Motivo de consulta"],["hall","Hallazgos"],["hip","Hipótesis"],["apr","Qué aprendí"]]},
   otro:{e:"📝",l:"Otro",f:[["txt","Notas"]]}};
-let clinico={},clEdit=null,clDraft=null,clDel=false,clQ="";
+let clRotOpen=false,clinico={},clEdit=null,clDraft=null,clDel=false,clQ="",clVer=null,clTapa=false,clVistos=new Set(),rotTipo="sindrome",rotTxt="";
+/* rotación: anotar en segundos lo que viste, para completarlo después */
+const clLleno=x=>Object.values(x.c||{}).some(v=>String(v||"").trim());
+const clPend=()=>Object.entries(clinico).filter(([,x])=>x.pend&&!clLleno(x)).map(([id,x])=>({id,...x})).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+const rotHoy=()=>clasesDe(TODAY).filter(c=>c.tipo==="turno"||c.tipo==="rotacion");
+function rotRamo(){const r=rotHoy().map(c=>RAMOS.find(x=>matOk(x,c.materia))).find(Boolean);if(r)return r;try{const u=localStorage.getItem("clRamo");if(RAMOS.includes(u))return u}catch(_){}return "Otro"}
+function rotForm(){return `<form class="rotf" data-rot="1" autocomplete="off"><div class="rott" role="group" aria-label="Qué viste">${Object.entries(CTIPOS).filter(([k])=>k!=="otro").map(([k,t])=>`<button type="button" class="pill" data-rott="${k}" aria-pressed="${k===rotTipo}">${t.e} ${esc(t.l.split(" ")[0])}</button>`).join("")}</div><div class="rotl"><input name="q" maxlength="120" value="${esc(rotTxt)}" placeholder="¿Qué viste para estudiar?" aria-label="¿Qué viste para estudiar?"><button class="btn">Anotar</button></div><p class="small">🔒 Solo el tema, nunca a la persona.</p></form>`}
+function rotHTML(){const R=rotHoy();if(!R.length)return"";const n=clPend().length;
+  return `<div class="hoyc hoyfull rot"><h3>🩺 ${R.some(c=>c.tipo==="turno")?"Hoy tienes turno":"Hoy en rotación"} <span class="small">${esc(R.map(c=>c.materia).filter((x,i,a)=>a.indexOf(x)===i).join(" · "))}</span></h3>${rotForm()}<button class="linkbtn" data-clir="1">Mi cuaderno${n?` · ${n} por completar`:""} →</button></div>`}
+function clAbrir(id){irTab("notas");$("nCl").click();if(id==="")return;const x=clinico[id];if(!x)return;clVistos=new Set();clTapa=false;clDel=false;
+  if(clLleno(x)){clVer=id;clEdit=null;clDraft=null}else{clVer=null;clEdit=id;clDraft={...x,c:{...(x.c||{})}}}renderClin()}
+document.addEventListener("input",e=>{if(e.target.matches("form[data-rot] input"))rotTxt=e.target.value});
+document.addEventListener("submit",e=>{const f=e.target.closest("form[data-rot]");if(!f)return;e.preventDefault();if(!db)return;const t=f.q.value.trim();if(!t)return;
+  const malo=datoPersonal(t);if(malo){toast(`🔒 Parece que escribiste ${malo}. Anota solo el tema.`);return}
+  const id="cl-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),doc={ramo:rotRamo(),tipo:rotTipo,titulo:t,c:{},fecha:TODAY,pend:true};
+  clinico[id]=doc;db.collection("clinico").doc(id).set(doc).catch(()=>{});rotTxt="";f.q.value="";if(document.activeElement)document.activeElement.blur();
+  toast("📥 Anotado. Complétalo cuando estudies");renderHoy();if(!clEdit)renderClin()});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-rott]");
+  if(t){rotTipo=t.dataset.rott;document.querySelectorAll("[data-rott]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rott===rotTipo));return}
+  const g=e.target.closest("[data-clir]");if(g){if(AHORA){AHORA=false;renderAhora()}clAbrir(g.dataset.clir==="1"?"":g.dataset.clir)}});
 /* bloquea lo que podria identificar a una persona */
 function datoPersonal(t){t=String(t||"");
   if(/\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/.test(t))return "un RUT";
   if(/[\w.+-]+@[\w-]+\.[\w.]+/.test(t))return "un correo";
   if(/(\+?56)?\s?9\s?\d{4}\s?\d{4}\b/.test(t))return "un teléfono";
-  if(/\b(ficha|rut|n[°º]\s?de\s?ficha|cama\s?\d+)\b/i.test(t)&&/\d{3,}/.test(t))return "un número de ficha o cama";
+  if(/\b(ficha|rut|n[°º]\s?de\s?ficha)\b/i.test(t)&&/\d{3,}/.test(t)||/\b(cama|habitaci[oó]n)\s?(n[°º]\s?)?\d+/i.test(t))return "un número de ficha o cama";
+  const N="[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+";
+  if(new RegExp("(^|[^\\wáéíóúñ])([Ss]r|[Ss]ra|[Ss]rta|[Dd]on|[Dd]oña|[Ss]eñora?|[Ss]e llama|[Nn]ombre (?:del|de la) paciente:?)\\.?\\s+"+N).test(t)||new RegExp("[Pp]aciente:?\\s+"+N+"\\s+"+N).test(t))return "el nombre de una persona";
+  if(/\b\d{1,2}[\/.-]\d{1,2}[\/.-](19|20)\d{2}\b/.test(t))return "una fecha exacta";
   return "";}
-function clRead(){const f=$("clForm");if(!f)return clDraft;const d={ramo:f.ramo.value,tipo:f.tipo.value,titulo:f.titulo.value,c:{}};
-  for(const [k] of (CTIPOS[d.tipo]||CTIPOS.otro).f){const x=f.querySelector(`[name="c_${k}"]`);if(x)d.c[k]=x.value}return d}
+function clRead(){const f=$("clForm");if(!f)return clDraft;const d={ramo:f.ramo.value,tipo:f.tipo.value,titulo:f.titulo.value,fuente:f.fuente.value,c:{...((clDraft||{}).c||{})}};
+  for(const x of f.querySelectorAll('[name^="c_"]'))d.c[x.name.slice(2)]=x.value;return d}
 function renderClin(){
   const box=$("nClBox");if(!box)return;
   if(clEdit){const d=clDraft||{ramo:RAMOS[0],tipo:"sindrome",titulo:"",c:{}};const T0=CTIPOS[d.tipo]||CTIPOS.otro;
@@ -2961,40 +2991,60 @@ function renderClin(){
       <label>Tipo<select name="tipo">${Object.entries(CTIPOS).map(([k,t])=>`<option value="${k}" ${k===d.tipo?"selected":""}>${t.e} ${esc(t.l)}</option>`).join("")}</select></label></div>
       <label>Título<input name="titulo" required maxlength="120" value="${esc(d.titulo)}" placeholder="${d.tipo==="farmaco"?"Enalapril":d.tipo==="signo"?"Signo de Murphy":d.tipo==="tecnica"?"Lavado quirúrgico":"Insuficiencia cardiaca"}"></label>
       ${T0.f.map(([k,l])=>`<label>${esc(l)}<textarea name="c_${k}" rows="2" maxlength="3000">${esc((d.c||{})[k]||"")}</textarea></label>`).join("")}
+      <label>Fuente<input name="fuente" maxlength="160" value="${esc(d.fuente||"")}" placeholder="Clase, libro y capítulo, guía…"></label>
       <p class="small" id="clMsg" role="status"></p>
       <div class="clacts"><button class="btn">Guardar</button><button type="button" class="pill" data-clcancel="1">Cancelar</button>${clEdit!=="new"?`<button type="button" class="pill" data-clcards="1">🗂 Crear tarjetas</button>${clDel?`<button type="button" class="linkbtn danger" data-cldel="1">Sí, borrar</button><button type="button" class="linkbtn" data-clno="1">No</button>`:`<button type="button" class="linkbtn" data-clask="1">Borrar</button>`}`:""}</div></form>`;
     return}
-  const q=norm(clQ);const L=Object.entries(clinico).map(([id,x])=>({id,...x})).filter(x=>!q||norm([x.titulo,x.ramo,...Object.values(x.c||{})].join(" ")).includes(q));
+  if(clVer&&!clinico[clVer])clVer=null;
+  if(clVer){const x=clinico[clVer],T0=CTIPOS[x.tipo]||CTIPOS.otro,F=T0.f.filter(([k])=>String((x.c||{})[k]||"").trim());
+    const ids=T0.f.map(([k])=>`cc-${clVer}-${k}`).filter(i=>cards.some(c=>c.id===i));
+    box.innerHTML=`<button class="volver" data-clvolver="1"><i>←</i>Volver</button><article class="clver" style="${cvars(x.ramo)}"><span class="chip">${esc(x.ramo)}</span><h3>${T0.e} ${esc(x.titulo)}</h3>
+      <p class="small">${x.fuente&&x.fuente.trim()?`📖 ${esc(x.fuente)}`:"⚠️ Sin fuente, por verificar"}</p>
+      <div class="clacts"><button class="pill" data-cltapa="1" aria-pressed="${clTapa}">${clTapa?"👀 Mostrar todo":"🙈 Ponme a prueba"}</button>${ids.length?`<button class="pill" data-oral="ids:${esc(ids.join(","))}">🗣 Práctica oral</button>`:""}<button class="pill" data-cledit="${esc(clVer)}">✏️ Editar</button></div>
+      ${F.map(([k,l])=>clTapa&&!clVistos.has(k)?`<button class="clsec tapa" data-clsec="${k}"><b>${esc(l)}</b><span>Dilo y toca para ver</span></button>`:`<section class="clsec"><b>${esc(l)}</b><p>${esc(x.c[k])}</p></section>`).join("")}</article>`;
+    return}
+  const pd=clPend();
+  const q=norm(clQ);const L=Object.entries(clinico).map(([id,x])=>({id,...x})).filter(x=>q||!(x.pend&&!clLleno(x))).filter(x=>!q||norm([x.titulo,x.ramo,...Object.values(x.c||{})].join(" ")).includes(q));
   const ramos=RAMOS.filter(r=>L.some(x=>x.ramo===r));
   box.innerHTML=`<div class="clbar"><button class="btn" data-clnew="1">＋ Nueva entrada</button><input id="clQ" type="search" placeholder="Buscar en el cuaderno" value="${esc(clQ)}" aria-label="Buscar en el cuaderno"></div>
+  <details class="mas rotd" ${clRotOpen?"open":""}><summary>🩺 Anotar rápido en rotación</summary>${rotForm()}</details>
+  ${pd.length&&!q?`<div class="foldc clpd"><b>📥 Por completar</b><span class="sub">${pd.length}</span><div class="temas">${pd.map(x=>`<div class="temarow"><span class="tn"><b>${(CTIPOS[x.tipo]||CTIPOS.otro).e} ${esc(x.titulo)}</b><span>${esc(x.ramo)} · ${esc(shortDate(x.fecha||TODAY))}</span></span><button class="gobtn" data-cledit="${esc(x.id)}">Completar</button></div>`).join("")}</div></div>`:""}
   ${!Object.keys(clinico).length?`<div class="status">Aquí vas armando tu cuaderno de 3.º: síndromes, signos, fármacos, técnicas y casos para aprender. Cada entrada puede convertirse en tarjetas con un toque.</div>`:
-   !L.length?`<div class="status">Nada coincide con «${esc(clQ)}».</div>`:
+   !L.length?(q?`<div class="status">Nada coincide con «${esc(clQ)}».</div>`:""):
    `<div class="fold">${ramos.map(r=>{const xs=L.filter(x=>x.ramo===r).sort((a,b)=>String(a.titulo).localeCompare(String(b.titulo)));
-     return `<div class="foldc" style="${cvars(r)}"><b>${esc(r)}</b><span class="sub">${xs.length} ${xs.length===1?"entrada":"entradas"}</span><div class="temas">${xs.map(x=>`<div class="temarow"><span class="tn"><b>${(CTIPOS[x.tipo]||CTIPOS.otro).e} ${esc(x.titulo)}</b><span>${esc((CTIPOS[x.tipo]||CTIPOS.otro).l)} · ${esc(shortDate(x.fecha||TODAY))}${x.tarjetas?" · 🗂 "+x.tarjetas+" tarjetas":""}</span></span><button class="gobtn" data-cledit="${esc(x.id)}">Abrir</button></div>`).join("")}</div></div>`}).join("")}</div>`}`;
+     return `<div class="foldc" style="${cvars(r)}"><b>${esc(r)}</b><span class="sub">${xs.length} ${xs.length===1?"entrada":"entradas"}</span><div class="temas">${xs.map(x=>`<div class="temarow"><span class="tn"><b>${(CTIPOS[x.tipo]||CTIPOS.otro).e} ${esc(x.titulo)}</b><span>${esc((CTIPOS[x.tipo]||CTIPOS.otro).l)} · ${esc(shortDate(x.fecha||TODAY))}${x.tarjetas?" · 🗂 "+x.tarjetas+" tarjetas":""}${x.fuente&&x.fuente.trim()?"":" · ⚠️ por verificar"}</span></span><button class="gobtn" data-clver="${esc(x.id)}">Abrir</button></div>`).join("")}</div></div>`}).join("")}</div>`}`;
 }
 document.addEventListener("change",e=>{if(e.target.closest("#clForm select[name=tipo]")){clDraft=clRead();renderClin()}});
 document.addEventListener("input",e=>{if(e.target.id==="clQ"){clQ=e.target.value;const p=e.target.selectionStart;renderClin();const n=$("clQ");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}}});
 document.addEventListener("click",e=>{
   if(!e.target.closest("#nClBox"))return;
+  const sm=e.target.closest(".rotd>summary");if(sm){clRotOpen=!sm.parentNode.open;return}
+  const v=e.target.closest("[data-clver]");if(v){clAbrir(v.dataset.clver);return}
+  if(e.target.closest("[data-clvolver]")){clVer=null;renderClin();return}
+  if(e.target.closest("[data-cltapa]")){clTapa=!clTapa;clVistos=new Set();renderClin();return}
+  const sc=e.target.closest("[data-clsec]");if(sc){clVistos.add(sc.dataset.clsec);renderClin();return}
   if(e.target.closest("[data-clnew]")){clEdit="new";clDraft=null;clDel=false;renderClin();return}
   const ed=e.target.closest("[data-cledit]");if(ed){const x=clinico[ed.dataset.cledit];if(x){clEdit=ed.dataset.cledit;clDraft={...x,c:{...(x.c||{})}};clDel=false;renderClin()}return}
   if(e.target.closest("[data-clcancel]")){clEdit=null;clDraft=null;renderClin();return}
   if(e.target.closest("[data-clask]")){clDraft=clRead();clDel=true;renderClin();return}
   if(e.target.closest("[data-clno]")){clDraft=clRead();clDel=false;renderClin();return}
-  if(e.target.closest("[data-cldel]")&&db){const id=clEdit;delete clinico[id];db.collection("clinico").doc(id).delete().catch(()=>{});clEdit=null;clDraft=null;renderClin();return}
+  if(e.target.closest("[data-cldel]")&&db){const id=clEdit;clVer=null;delete clinico[id];db.collection("clinico").doc(id).delete().catch(()=>{});clEdit=null;clDraft=null;renderClin();return}
   if(e.target.closest("[data-clcards]")&&db){const d=clRead(),T0=CTIPOS[d.tipo]||CTIPOS.otro;let n=0;
+    const mt=datoPersonal(d.titulo+" "+(d.fuente||""));if(mt){$("clMsg").textContent=`Parece que escribiste ${mt}. Quítalo antes de crear tarjetas.`;return}
     for(const [k,l] of T0.f){const a=String((d.c||{})[k]||"").trim();if(!a||datoPersonal(a))continue;
-      const id=`cc-${clEdit}-${k}`;db.collection("tarjetas").doc(id).set({q:`${d.titulo}: ${l.toLowerCase()}`,a,materia:d.ramo,mazo:"Cuaderno · "+d.ramo,tema:d.titulo}).catch(()=>{});n++}
+      const id=`cc-${clEdit}-${k}`;db.collection("tarjetas").doc(id).set({q:`${d.titulo}: ${l.toLowerCase()}`,a,materia:d.ramo,mazo:"Cuaderno · "+d.ramo,tema:d.titulo,nota:d.fuente&&d.fuente.trim()?"📖 "+d.fuente.trim():"⚠️ Por verificar: sin fuente"}).catch(()=>{});n++}
     if(n&&clinico[clEdit]){clinico[clEdit]={...clinico[clEdit],tarjetas:n};db.collection("clinico").doc(clEdit).update({tarjetas:n}).catch(()=>{})}
     const m=$("clMsg");if(m)m.textContent=n?`Listo: ${n} ${n===1?"tarjeta":"tarjetas"} en Tarjetas → «Cuaderno · ${d.ramo}».`:"Llena al menos un campo para crear tarjetas.";return}
 });
 document.addEventListener("submit",e=>{const f=e.target.closest("#clForm");if(!f)return;e.preventDefault();if(!db)return;
   const d=clRead();d.titulo=d.titulo.trim();if(!d.titulo)return;
-  const malo=datoPersonal([d.titulo,...Object.values(d.c)].join(" "));
+  const vis=new Set((CTIPOS[d.tipo]||CTIPOS.otro).f.map(f=>f[0]));for(const k of Object.keys(d.c))if(!vis.has(k)&&(!d.c[k]||datoPersonal(d.c[k])))delete d.c[k];
+  const malo=[d.titulo,d.fuente,...Object.values(d.c)].map(datoPersonal).find(Boolean);
   if(malo){$("clMsg").textContent=`Parece que escribiste ${malo}. Quítalo: el cuaderno es solo para aprender, sin datos de personas.`;return}
   const id=clEdit==="new"?"cl-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5):clEdit;
-  const doc={...(clinico[id]||{}),ramo:d.ramo,tipo:d.tipo,titulo:d.titulo,c:d.c,fecha:(clinico[id]||{}).fecha||TODAY};
-  clinico[id]=doc;db.collection("clinico").doc(id).set(doc).catch(()=>{});clEdit=null;clDraft=null;renderClin()});
+  const doc={...(clinico[id]||{}),ramo:d.ramo,tipo:d.tipo,titulo:d.titulo,c:d.c,fuente:(d.fuente||"").trim(),fecha:(clinico[id]||{}).fecha||TODAY};
+  if(clLleno(doc))doc.pend=false;try{localStorage.setItem("clRamo",d.ramo)}catch(_){}
+  clinico[id]=doc;db.collection("clinico").doc(id).set(doc).catch(()=>{});clEdit=null;clDraft=null;clVistos=new Set();clTapa=false;clVer=clLleno(doc)?id:null;renderClin();renderHoy()});
 nSubSync();
 /* apuntes: ideas y notas libres (coleccion "apuntes") */
 let apuntes={},apEdit=null,apBorrar=null;
@@ -3925,7 +3975,7 @@ renderAll();tick();
   sub("examenes",m=>{examenes=m;if(loaded)renderEvals()});
   sub("errores",m=>{errores=m;if(!J)renderJuegos();if(loaded)renderHoy()});
   setTimeout(snapSemanal,4000);
-  sub("clinico",m=>{clinico=m;if(!clEdit)renderClin()});
+  sub("clinico",m=>{clinico=m;if(!clEdit)renderClin();if(loaded)renderHoy()});
   sub("ajustes",m=>{ajustes=m.general||{};aplicaEstilo();revisarDormir();if(AJ)renderAjustes();const c=Number(ajustes.cap);if(c>0){cap=c;try{localStorage.setItem("cap",c)}catch(_){}}if(loaded)renderAll()});
   sub("srs",m=>{srs=m;buildCards(true)});
   db.collection("tarjetas").onSnapshot(snap=>{cLoaded=true;cards=snap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.q&&c.a);buildCards(true)},()=>{cLoaded=true;renderCards()});
