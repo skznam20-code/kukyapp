@@ -2199,6 +2199,12 @@ async function nubeConectar(interactivo){
       }
       uid=u.uid;email=u.email||"";nubeRef=firebase.database().ref("u/"+uid+"/c");
     }
+    /* cada aparato es de una sola cuenta: nunca se juntan los datos de dos personas */
+    const duena=KDATA._duena;
+    if(duena&&duena.uid!==uid){await nubeSoltar();NUBE.estado="otra";NUBE.msg="";NUBE.pre={email,otra:duena.email||"otra cuenta"};renderNube();return}
+    if(!duena&&nubeHayDatos()&&!(NUBE.okJuntar===uid)){NUBE.estado="confirmar";NUBE.pre={uid,email};renderNube();return}
+    if(!duena){KDATA._duena={uid,email};kpersist()}
+    NUBE.pre=null;
     try{localStorage.setItem("nube","1")}catch(_){}
     NUBE.email=email;
     /* lo que había en este aparato antes de conectar también se sube (con hora 1: cualquier cambio real gana) */
@@ -2225,6 +2231,9 @@ async function nubeConectar(interactivo){
     renderNube();
   }
 }
+function nubeHayDatos(){for(const col of kcols(KDATA)){if(CONTENIDO.includes(col)){for(const id in KDATA[col])if(KDATA[col][id]&&KDATA[col][id]._tocado)return true}else if(Object.keys(KDATA[col]||{}).length)return true}return false}
+async function nubeSoltar(){try{localStorage.removeItem("nube")}catch(_){}
+  try{if(nubeRef){nubeRef.off()}const alt=nubeT();if(alt&&alt.salir)alt.salir();else if(window.firebase&&firebase.auth)await firebase.auth().signOut()}catch(_){}nubeRef=null;nubeSub=false}
 async function nubeDesconectar(){
   try{localStorage.removeItem("nube")}catch(_){}
   try{if(nubeRef){nubeRef.off()}const alt=nubeT();if(alt&&alt.salir)alt.salir();else if(window.firebase&&firebase.auth)await firebase.auth().signOut()}catch(_){}
@@ -2235,6 +2244,8 @@ function nubeHTML(){
   const n=KDATA._pend?Object.keys(KDATA._pend).length:0;
   if(NUBE.estado==="on")return `<p class="small" style="margin:0 0 6px">☁️ Sincronizado con <b>${esc(NUBE.email||"tu cuenta")}</b> · ${esc(NUBE.ult?nubeHace(NUBE.ult):"recién")}${n?` · ${n} por subir`:""}</p><div class="setrow"><button class="pill" data-nubeya>Sincronizar ahora</button><button class="linkbtn" data-nubeoff>Dejar de sincronizar aquí</button></div>`;
   if(NUBE.estado==="conectando")return `<p class="small" style="margin:0 0 6px">☁️ Conectando…</p>`;
+  if(NUBE.estado==="confirmar"){const p=NUBE.pre||{};return `<p class="small" style="margin:0 0 6px">¿Los datos de este aparato son de <b>${esc(p.email||"esta cuenta")}</b>? Se juntarán con lo que esa cuenta ya tenga.</p><div class="setrow"><button class="pill" data-nubesi>Sí, son míos</button><button class="link" data-nubeno>No, cancelar</button></div>`}
+  if(NUBE.estado==="otra"){const p=NUBE.pre||{};return `<p class="small" style="margin:0 0 6px">🔒 Este aparato tiene los datos de <b>${esc(p.otra)}</b>, así que no los mezclé con <b>${esc(p.email||"esa cuenta")}</b>. Cada una usa su propio aparato con su propia cuenta.</p><div class="setrow"><button class="pill" data-nubeon>Entrar con otra cuenta</button></div>`}
   if(NUBE.estado==="pausa")return `<p class="small" style="margin:0 0 6px">☁️ ${esc(NUBE.msg||"En pausa.")}${n?` ${n} cambios esperan para subir.`:""}</p><div class="setrow"><button class="pill" data-nubeya>Reintentar</button></div>`;
   return `<p class="small" style="margin:0 0 6px">Entra con tu cuenta de Google en cada aparato y tendrás lo mismo en el celular, el iPad y el PC.${NUBE.msg?" "+esc(NUBE.msg):""}</p><div class="setrow"><button class="pill" data-nubeon>☁️ Conectar con Google</button></div>`;
 }
@@ -2243,6 +2254,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-nubeon]")){nubeConectar(true);return}
   if(e.target.closest("[data-nubeya]")){if(NUBE.estado==="on")nubePush();else nubeConectar(false);return}
   if(e.target.closest("[data-nubeoff]")){nubeDesconectar();return}
+  if(e.target.closest("[data-nubesi]")){NUBE.okJuntar=NUBE.pre&&NUBE.pre.uid;NUBE.estado="off";nubeConectar(true);return}
+  if(e.target.closest("[data-nubeno]")){NUBE.pre=null;nubeDesconectar().then(()=>{NUBE.msg="";renderNube()});return}
 });
 addEventListener("online",()=>{if(nubeQuiere())nubeConectar(false)});
 /* espera a que Firebase recuerde quién había entrado en este aparato */
