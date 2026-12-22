@@ -2141,6 +2141,113 @@ async function fbCargar(){
   firebase.initializeApp(FBCFG);
   return true;
 }
+/* ---- tus aparatos: celular, iPad y PC con los mismos datos ----
+   Cada registro va a u/<tu cuenta>/c/<colección>/<id> como {t: hora del cambio, j: el registro} o {t, del:1}.
+   Gana siempre el cambio más nuevo. Sin internet se anota lo pendiente y se sube al volver.
+   El material que baja del repo no se sube, salvo lo que tú editaste. */
+const NUBE={estado:"off",email:"",ult:0,msg:""};
+const nubeT=()=>window.__nubeT||null;
+const nubeQuiere=()=>{try{return localStorage.getItem("nube")==="1"}catch(_){return false}};
+const nubeId=id=>encodeURIComponent(id).replace(/\./g,"%2E");
+const nubeDeId=k=>{try{return decodeURIComponent(k)}catch(_){return k}};
+let nubeRef=null,nubeTim=0,nubeSub=false;
+function nubeSube(col,r){return !!(r&&r._t)&&(!CONTENIDO.includes(col)||r._tocado)}
+function nubeLuego(){if(NUBE.estado!=="on")return;clearTimeout(nubeTim);nubeTim=setTimeout(nubePush,1500)}
+async function nubeEscribir(ruta,val){const alt=nubeT();if(alt)return alt.set(ruta,val);return nubeRef.child(ruta).set(val)}
+async function nubePush(){
+  if(NUBE.estado!=="on"||!KDATA._pend)return;
+  const P=Object.keys(KDATA._pend);if(!P.length)return;
+  const up={};
+  for(const k of P){const i=k.indexOf("|"),col=k.slice(0,i),id=k.slice(i+1);const r=KDATA[col]&&KDATA[col][id];
+    if(r){if(nubeSube(col,r))up[col+"/"+nubeId(id)]={t:r._t,j:JSON.stringify(r)}}
+    else{const t=KDATA._del&&KDATA._del[col]&&KDATA._del[col][id];if(t)up[col+"/"+nubeId(id)]={t,del:1}}}
+  try{const alt=nubeT();if(alt)await alt.update(up);else if(Object.keys(up).length)await nubeRef.update(up);
+    for(const k of P)delete KDATA._pend[k];NUBE.ult=Date.now();NUBE.msg="";kpersist()}
+  catch(e){/* sin internet, o la nube ya tenía algo más nuevo: la próxima vez primero se baja y después se sube */
+    NUBE.estado="pausa";NUBE.msg="Sin conexión con la nube. Lo intento de nuevo solo.";clearTimeout(nubeTim);nubeTim=setTimeout(()=>nubeConectar(false),30000)}
+  renderNube();
+}
+/* lo que llega de otro aparato: {col:{idCodificado:{t,j|del}}} */
+function nubeRecibir(arbol){
+  if(!arbol||typeof arbol!=="object")return;
+  const src={_del:{}};
+  for(const col in arbol){const m=arbol[col];if(!m||typeof m!=="object")continue;
+    for(const k in m){const v=m[k];if(!v||!v.t)continue;const id=nubeDeId(k);
+      if(v.del)(src._del[col]||(src._del[col]={}))[id]=v.t;
+      else{try{const r=JSON.parse(v.j);if(r&&typeof r==="object"){r._t=v.t;(src[col]||(src[col]={}))[id]=r}}catch(_){}}}}
+  /* empate: manda lo de la nube, así todos los aparatos terminan iguales */
+  for(const col of kcols(src))for(const id in src[col]){const l=KDATA[col]&&KDATA[col][id];if(l&&(Number(l._t)||0)===src[col][id]._t&&JSON.stringify(l)!==JSON.stringify(src[col][id]))src[col][id]._t+=0.001}
+  const ch=kfundir(src);
+  if(ch.length){kpersist();for(const c of ch)kemit(c)}
+  return ch;
+}
+async function nubeConectar(interactivo){
+  if(NUBE.estado==="conectando")return;clearTimeout(nubeTim);
+  NUBE.estado="conectando";NUBE.msg="Conectando…";renderNube();
+  try{
+    const alt=nubeT();let uid,email;
+    if(alt){const u=await alt.login(interactivo);uid=u.uid;email=u.email}
+    else{
+      if(!navigator.onLine)throw new Error("offline");
+      if(!await fbCargar())throw new Error("sin config");
+      let u=await fbUsuario();
+      if(!u||u.isAnonymous){
+        if(!interactivo){NUBE.estado="off";NUBE.msg="";renderNube();return}
+        const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:"select_account"});
+        try{u=(await firebase.auth().signInWithPopup(prov)).user}
+        catch(e){if(String(e&&e.code).includes("popup")){try{localStorage.setItem("nube","1")}catch(_){}await firebase.auth().signInWithRedirect(prov);return}throw e}
+      }
+      uid=u.uid;email=u.email||"";nubeRef=firebase.database().ref("u/"+uid+"/c");
+    }
+    try{localStorage.setItem("nube","1")}catch(_){}
+    NUBE.email=email;
+    /* lo que había en este aparato antes de conectar también se sube (con hora 1: cualquier cambio real gana) */
+    for(const col of kcols(KDATA))for(const id in KDATA[col]){const r=KDATA[col][id];
+      if(r&&!r._t&&(!CONTENIDO.includes(col)||r._tocado)){r._t=1;(KDATA._pend||(KDATA._pend={}))[col+"|"+id]=1}
+      else if(r&&r._t&&nubeSube(col,r)&&!KDATA._nubeOk)(KDATA._pend||(KDATA._pend={}))[col+"|"+id]=1}
+    for(const col in (KDATA._del||{}))if(!KDATA._nubeOk)for(const id in KDATA._del[col])(KDATA._pend||(KDATA._pend={}))[col+"|"+id]=1;
+    const arbol=alt?await alt.get():(await nubeRef.once("value")).val();
+    /* quitar de pendientes lo que la nube ya tiene igual o más nuevo */
+    for(const col in (arbol||{}))for(const k in arbol[col]){const id=nubeDeId(k),l=KDATA[col]&&KDATA[col][id],v=arbol[col][k];
+      if(l&&(Number(l._t)||0)<=v.t&&KDATA._pend)delete KDATA._pend[col+"|"+id]}
+    nubeRecibir(arbol);
+    KDATA._nubeOk=1;
+    NUBE.estado="on";NUBE.msg="";
+    await nubePush();
+    if(!nubeSub){nubeSub=true;
+      const llega=(col,m)=>nubeRecibir({[col]:m});
+      if(alt)alt.escuchar(llega);
+      else{nubeRef.on("child_added",sn=>llega(sn.key,sn.val()));nubeRef.on("child_changed",sn=>llega(sn.key,sn.val()))}}
+    NUBE.ult=Date.now();renderNube();
+  }catch(e){
+    NUBE.estado=nubeQuiere()?"pausa":"off";
+    NUBE.msg=String(e&&e.message)==="offline"?"Sin internet: se sincroniza cuando vuelva.":"No pude conectar. Revisa tu internet y vuelve a intentar.";
+    renderNube();
+  }
+}
+async function nubeDesconectar(){
+  try{localStorage.removeItem("nube")}catch(_){}
+  try{if(nubeRef){nubeRef.off()}const alt=nubeT();if(alt&&alt.salir)alt.salir();else if(window.firebase&&firebase.auth)await firebase.auth().signOut()}catch(_){}
+  nubeRef=null;nubeSub=false;NUBE.estado="off";NUBE.email="";NUBE.msg="Este aparato dejó de sincronizar. Tus datos siguen aquí.";delete KDATA._nubeOk;kpersist();renderNube();
+}
+function nubeHace(ms){const m=Math.round((Date.now()-ms)/60000);return m<1?"recién":m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`}
+function nubeHTML(){
+  const n=KDATA._pend?Object.keys(KDATA._pend).length:0;
+  if(NUBE.estado==="on")return `<p class="small" style="margin:0 0 6px">☁️ Sincronizado con <b>${esc(NUBE.email||"tu cuenta")}</b> · ${esc(NUBE.ult?nubeHace(NUBE.ult):"recién")}${n?` · ${n} por subir`:""}</p><div class="setrow"><button class="pill" data-nubeya>Sincronizar ahora</button><button class="linkbtn" data-nubeoff>Dejar de sincronizar aquí</button></div>`;
+  if(NUBE.estado==="conectando")return `<p class="small" style="margin:0 0 6px">☁️ Conectando…</p>`;
+  if(NUBE.estado==="pausa")return `<p class="small" style="margin:0 0 6px">☁️ ${esc(NUBE.msg||"En pausa.")}${n?` ${n} cambios esperan para subir.`:""}</p><div class="setrow"><button class="pill" data-nubeya>Reintentar</button></div>`;
+  return `<p class="small" style="margin:0 0 6px">Entra con tu cuenta de Google en cada aparato y tendrás lo mismo en el celular, el iPad y el PC.${NUBE.msg?" "+esc(NUBE.msg):""}</p><div class="setrow"><button class="pill" data-nubeon>☁️ Conectar con Google</button></div>`;
+}
+let nubeUlt="";function renderNube(){const el=$("nubeBox");if(!el)return;const e=NUBE.estado;if(e!==nubeUlt&&typeof AJ!=="undefined"&&AJ){nubeUlt=e;renderAjustes();renderSnaps&&renderSnaps();return}nubeUlt=e;el.innerHTML=nubeHTML()}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-nubeon]")){nubeConectar(true);return}
+  if(e.target.closest("[data-nubeya]")){if(NUBE.estado==="on")nubePush();else nubeConectar(false);return}
+  if(e.target.closest("[data-nubeoff]")){nubeDesconectar();return}
+});
+addEventListener("online",()=>{if(nubeQuiere())nubeConectar(false)});
+/* espera a que Firebase recuerde quién había entrado en este aparato */
+async function fbUsuario(){const a=firebase.auth();if(a.currentUser)return a.currentUser;
+  return await new Promise(r=>{const un=a.onAuthStateChanged(u=>{un();r(u)})})}
 async function salaEntrar(cod,nick){
   cod=String(cod||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);
   nick=String(nick||"").trim().slice(0,20);
@@ -2152,8 +2259,8 @@ async function salaEntrar(cod,nick){
     if(alt){SALA.uid=await alt.conectar(cod,nick,m=>{SALA.miembros=m;renderSala()},a=>animoRecibido(a));}
     else{
       if(!await fbCargar()){SALA.estado="fuera";SALA.msg="Todavía no conecto la sala: me falta la configuración de Firebase.";renderSala();return}
-      const cred=await firebase.auth().signInAnonymously();
-      SALA.uid=cred.user.uid;
+      const ya=await fbUsuario();
+      SALA.uid=ya?ya.uid:(await firebase.auth().signInAnonymously()).user.uid;
       fbRef=firebase.database().ref("salas/"+cod);
       fbMio=fbRef.child("miembros/"+SALA.uid);
       fbMio.onDisconnect().update({estado:"off"});
@@ -3222,10 +3329,12 @@ function renderAjustes(){
     <p class="small" style="margin:0 0 6px">${pinGuardado()?"Tienes un PIN puesto. Escribe uno nuevo para cambiarlo, o quítalo.":"Sin PIN, cualquiera que abra la app entra. Ponle uno y te lo pedirá al abrir."}</p>
     <div class="setrow"><input id="pinNew" type="password" inputmode="numeric" maxlength="12" placeholder="PIN nuevo" style="font:700 .95rem var(--body);padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:140px">
       <button class="pill" data-pinset>Guardar PIN</button>${pinGuardado()?'<button class="linkbtn danger" data-pinoff>Quitar el PIN</button>':""}<span class="small" id="pinOut"></span></div>
+    <p class="setlbl">☁️ Tus aparatos</p>
+    <div id="nubeBox">${nubeHTML()}</div>
     <p class="setlbl">💾 Tus datos</p>
-    <p class="small" style="margin:0 0 6px">Todo se guarda solo en este aparato. Para pasarlo a otro, exporta aquí y ahí importas el archivo.</p>
+    <p class="small" style="margin:0 0 6px">${NUBE.estado==="on"?"Además de la nube, puedes guardar una copia en un archivo.":"Se guarda en este aparato. Guarda una copia en un archivo de vez en cuando."}</p>
     <div id="snapBox"></div>
-    <div class="setrow"><button class="pill" data-export>Exportar una copia</button><label class="pill" style="margin:0">Importar una copia<input id="impFile" type="file" accept="application/json,.json" hidden></label><span class="small" id="impOut"></span></div>
+    <div class="setrow"><button class="pill" data-export>💾 Guardar copia</button><label class="pill" style="margin:0">Importar una copia<input id="impFile" type="file" accept="application/json,.json" hidden></label><span class="small" id="impOut"></span></div>
     <p class="setlbl">✨ Material nuevo</p>
     <div class="setrow"><button class="pill" data-upd>Buscar material nuevo</button><span class="small" id="updOut"></span></div>
     <div class="jacts" style="margin-top:14px"><button class="btn" data-ajclose>Listo</button></div>
@@ -3306,7 +3415,7 @@ function kemit(col){
 function kpersist(){
   clearTimeout(kSaveT);
   kSaveT=setTimeout(async()=>{
-    try{if(KIDB)await idbPut(KIDB,DKEY,KDATA)}catch(_){}
+    try{if(KIDB){const otra=await idbGet(KIDB,DKEY);const ch=kfundir(otra);await idbPut(KIDB,DKEY,KDATA);for(const c of ch)kemit(c)}}catch(_){}
     try{localStorage.setItem("kuky-backup",JSON.stringify(KDATA))}catch(_){}
     try{if(KBC)KBC.postMessage({t:"sync"})}catch(_){}
     kSaveT=null;
@@ -3318,12 +3427,38 @@ function kflush(){if(!kSaveT)return;clearTimeout(kSaveT);kSaveT=null;
   try{if(KIDB)idbPut(KIDB,DKEY,KDATA)}catch(_){}}
 addEventListener("pagehide",kflush);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")kflush()});
 function kwrite(col,id,obj,op){
-  const m=KDATA[col]||(KDATA[col]={});
-  if(op==="delete")delete m[id];
-  else if(op==="update")m[id]={...(m[id]||{}),...obj,_tocado:1};
-  else m[id]={...obj,_tocado:1};
-  kpersist();kemit(col);
+  const m=KDATA[col]||(KDATA[col]={});const t=kreloj();
+  if(op==="delete"){delete m[id];const D=KDATA._del||(KDATA._del={});(D[col]||(D[col]={}))[id]=t}
+  else if(op==="update")m[id]={...(m[id]||{}),...obj,_tocado:1,_t:t};
+  else m[id]={...obj,_tocado:1,_t:t};
+  if(op!=="delete"&&KDATA._del&&KDATA._del[col])delete KDATA._del[col][id];
+  (KDATA._pend||(KDATA._pend={}))[col+"|"+id]=1;
+  kpersist();kemit(col);nubeLuego();
   return Promise.resolve();
+}
+/* hora de cada cambio: siempre crece, aunque el reloj del aparato retroceda */
+let kUlt=0;const kreloj=()=>{const n=Math.max(Date.now(),kUlt+1);kUlt=n;return n};
+const kcols=d=>Object.keys(d||{}).filter(c=>c[0]!=="_"&&d[c]&&typeof d[c]==="object");
+/* junta otra copia (otra ventana, otro aparato o un archivo) con la de aquí: gana el cambio más nuevo */
+function kfundir(src,{pend=false}={}){
+  if(!src||typeof src!=="object")return [];
+  const cambiadas=new Set(),SD=src._del||{},D=KDATA._del||(KDATA._del={});
+  for(const col of kcols(src)){
+    const dst=KDATA[col]||(KDATA[col]={}),sd=SD[col]||{},dd=D[col]||{};
+    for(const id in src[col]){
+      const r=src[col][id];if(!r||typeof r!=="object")continue;
+      const rt=Number(r._t)||0,l=dst[id],lt=l?(Number(l._t)||0):(Number(dd[id])||0);
+      if(!l&&dd[id]&&dd[id]>=rt)continue;
+      if(!l||rt>lt){dst[id]=r;if(dd[id])delete dd[id];cambiadas.add(col);if(pend&&rt)(KDATA._pend||(KDATA._pend={}))[col+"|"+id]=1}
+    }
+  }
+  for(const col in SD){const dst=KDATA[col]||{};const dd=D[col]||(D[col]={});
+    for(const id in SD[col]){const t=Number(SD[col][id])||0;const l=dst[id];
+      if(l&&(Number(l._t)||0)<t){delete dst[id];cambiadas.add(col)}
+      if(!dd[id]||dd[id]<t){dd[id]=t;if(pend)(KDATA._pend||(KDATA._pend={}))[col+"|"+id]=1}}}
+  if(src._pend&&!pend)for(const k in src._pend)(KDATA._pend||(KDATA._pend={}))[k]=1;
+  for(const c in KDATA)for(const r of Object.values(KDATA[c]||{}))if(r&&r._t>kUlt)kUlt=r._t;
+  return [...cambiadas];
 }
 const knid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const LOCALDB={collection(col){return{
@@ -3355,6 +3490,12 @@ async function abrirDB(){
   try{KIDB=await idbOpen();KDATA=(await idbGet(KIDB,DKEY))||null}catch(_){KIDB=null;KDATA=null}
   if(!KDATA){try{KDATA=JSON.parse(localStorage.getItem("kuky-backup")||"null")}catch(_){KDATA=null}}
   if(!KDATA||typeof KDATA!=="object")KDATA={};
+  kfundir({});
+  /* que el navegador no borre los datos de la app cuando le falta espacio */
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist().catch(()=>{})}).catch(()=>{})}catch(_){}
+  /* otra ventana guardó: traer sus cambios sin recargar */
+  try{KBC=new BroadcastChannel("kukyapp-datos");KBC.onmessage=async ev=>{if(!ev.data||ev.data.t!=="sync"||!KIDB)return;
+    try{const otra=await idbGet(KIDB,DKEY);const ch=kfundir(otra);for(const c of ch)kemit(c)}catch(_){}}}catch(_){KBC=null}
   return LOCALDB;
 }
 async function traerContenido(){
@@ -3379,7 +3520,7 @@ let SNAPS=[],snapAsk=null;
 async function renderSnaps(){SNAPS=await snapsGet();const el=$("snapBox");if(!el)return;
   let le="";try{le=localStorage.getItem("lastExport")||""}catch(_){}
   el.innerHTML=`<p class="small" style="margin:0 0 6px">🛟 Copias automáticas en este aparato (una por semana): ${SNAPS.length?SNAPS.map((x,i)=>`<span class="snap">${esc(shortDate(x.fecha))}${x.antes?" (antes de restaurar)":""} ${snapAsk===i?`<button class="linkbtn danger" data-snapok="${i}">Sí, volver a esta</button> <button class="linkbtn" data-snapno>No</button>`:`<button class="linkbtn" data-snapask="${i}">Restaurar</button>`}</span>`).join(" · "):"la primera se guarda hoy."}</p>
-  <p class="small" style="margin:0 0 6px">${le?`Última copia descargada: ${esc(shortDate(le))}.`:"Todavía no descargas una copia."} Si cambias o pierdes el celular, solo sirve la copia descargada.</p>`}
+  <p class="small" style="margin:0 0 6px">${le?`Última copia descargada: ${esc(shortDate(le))}.`:"Todavía no descargas una copia."}${NUBE.estado==="on"?"":" Si cambias o pierdes el celular, solo sirve la copia descargada o la nube."}</p>`}
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-snapask]");if(a){snapAsk=Number(a.dataset.snapask);renderSnaps();return}
   if(e.target.closest("[data-snapno]")){snapAsk=null;renderSnaps();return}
@@ -3392,16 +3533,21 @@ function exportarDatos(){try{localStorage.setItem("lastExport",TODAY)}catch(_){}
 }
 function importarDatos(texto,modo){
   let p;try{p=JSON.parse(texto)}catch(_){return "El archivo no se pudo leer."}
-  const d=p&&p.datos&&typeof p.datos==="object"?p.datos:(p&&typeof p==="object"?p:null);
+  const d0=p&&p.datos&&typeof p.datos==="object"?p.datos:(p&&typeof p==="object"?p:null);
+  const d=d0?JSON.parse(JSON.stringify(d0)):null;if(d){delete d._pend;delete d._nubeOk}
   if(!d)return "Ese archivo no es una copia de KukyApp.";
-  let n=0;
-  for(const col in d){
-    if(!d[col]||typeof d[col]!=="object")continue;
-    const dst=KDATA[col]||(KDATA[col]={});
-    for(const id in d[col]){if(modo==="todo"||!dst[id]){dst[id]=d[col][id];n++}}
-  }
-  kpersist();for(const col in KDATA)kemit(col);
-  return n?`Listo, importé ${n} ${n===1?"registro":"registros"}.`:"No había nada nuevo que importar.";
+  /* una copia vieja (sin horas) solo agrega lo que falta; una nueva además actualiza lo que cambió */
+  let nuevos=0,act=0;
+  const antes={};for(const col of kcols(d)){antes[col]={};for(const id in d[col])antes[col][id]=KDATA[col]&&KDATA[col][id]?(Number(KDATA[col][id]._t)||0):-1}
+  if(modo==="todo")for(const col of kcols(d))for(const id in d[col])if(d[col][id])d[col][id]={...d[col][id],_t:Math.max(Number(d[col][id]._t)||0,kreloj())};
+  /* lo que no trae hora solo entra si aquí no existe (así una copia vieja nunca pisa lo de este aparato) */
+  for(const col of kcols(d))for(const id in d[col]){const r=d[col][id];if(r&&typeof r==="object"&&!r._t&&!(KDATA[col]&&KDATA[col][id])&&(!CONTENIDO.includes(col)||r._tocado))d[col][id]={...r,_t:1}}
+  const json={};for(const col of kcols(d)){json[col]={};for(const id in d[col])if(KDATA[col]&&KDATA[col][id])json[col][id]=JSON.stringify(KDATA[col][id])}
+  const ch=kfundir(d,{pend:true});
+  for(const col of kcols(d))for(const id in d[col]){const a=antes[col][id],x=KDATA[col]&&KDATA[col][id];if(!x)continue;if(a===-1)nuevos++;else if(JSON.stringify(x)!==json[col][id])act++}
+  kpersist();for(const col of ch)kemit(col);nubeLuego();
+  if(!nuevos&&!act)return "No había nada nuevo que importar.";
+  return `Listo: ${nuevos} ${nuevos===1?"nuevo":"nuevos"}${act?` y ${act} ${act===1?"actualizado":"actualizados"}`:""}.`;
 }
 
 /* ---------- candado de entrada ---------- */
@@ -3466,6 +3612,11 @@ renderAll();tick();
   try{db=await abrirDB()}catch(e){db=null}
   if(!db){clearTimeout(timer);dbErr="No pude abrir tus datos guardados en este aparato.";renderAll();return}
   traerContenido();
+  if(nubeQuiere())setTimeout(()=>nubeConectar(false),300);
+  /* sin nube, un recordatorio suave por semana para guardar una copia */
+  setTimeout(()=>{if(nubeQuiere())return;let le="",av="";try{le=localStorage.getItem("lastExport")||"";av=localStorage.getItem("copiaAviso")||""}catch(_){}
+    if(le&&diff(le,TODAY)<7)return;if(av&&diff(av,TODAY)<7)return;try{localStorage.setItem("copiaAviso",TODAY)}catch(_){}
+    toast("💾 Guarda una copia de tus datos: ⚙ → Guardar copia")},6000);
   db.collection("eventos").onSnapshot(snap=>{
     clearTimeout(timer);loaded=true;dbErr="";
     events=snap.docs.map(d=>({id:d.id,...d.data()})).filter(e=>typeof e.fecha==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.fecha));
