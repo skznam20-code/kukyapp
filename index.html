@@ -726,6 +726,8 @@ body.timing .wrap{padding-bottom:120px}
 .tmlist{display:grid;gap:4px;margin:0 0 12px}.tmrow{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.tmrow:last-child{border-bottom:0}
 .tmrow>i{font-style:normal;font-size:1.3rem;width:28px;text-align:center}.tmrow>span{flex:1;display:flex;align-items:baseline;gap:6px}.tmrow small{color:var(--muted);font-weight:700}.tmrow .pill{margin:0 0 0 4px}.tmno{opacity:.7}
 .tmacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.descb,.descj{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}.descb .pill,.descj .pill{min-height:40px;margin:0}
+.descj{background:color-mix(in srgb,var(--ok) 14%,var(--surface));border:1.5px solid color-mix(in srgb,var(--ok) 40%,var(--line));border-radius:14px;padding:10px 12px}.descc{font:800 1.3rem var(--body)}
 .activo{display:grid;gap:10px;margin:0 0 18px}@media (min-width:760px){.activo{grid-template-columns:1fr 1fr}}
 .act{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}.act>i{font-style:normal;font-size:1.7rem;grid-row:1/3}.act p{margin:0;color:var(--muted);font-size:.86rem}.act .actb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.act .actb .pill{min-height:40px}.act.hot{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .oralCard{width:min(620px,100%)}.oralq{font:800 1.45rem/1.25 var(--body);margin:12px 0 6px;text-align:center}.oralclock{font:800 2.6rem var(--body);text-align:center;margin:8px 0;color:var(--muted)}.oralclock.largo{color:var(--hot)}
@@ -2535,7 +2537,20 @@ function salaAnimo(txt){
   if(alt)alt.animo(a);else if(fbRef)fbRef.child("animos").push(a).catch(()=>{});
   burbuja("Le mandaste: "+txt);
 }
-function animoRecibido(a){if(a&&a.txt)burbuja((a.de?a.de+": ":"")+a.txt)}
+function animoRecibido(a){if(!a||!a.txt)return;
+  if(a.tipo==="desc"&&Number(a.fin)>Date.now()){SALA.desc={fin:Number(a.fin),min:Number(a.min)||5,de:a.de||"Tu compa",mio:false,dentro:false};burbuja(`☕ ${a.de||"Tu compa"} propone descanso juntas`);renderSala();return}
+  burbuja((a.de?a.de+": ":"")+a.txt)}
+/* descanso juntas: las dos paran a la vez y vuelven a la vez */
+function descansoYa(fin,min){
+  if(T&&T.sala){T=null}
+  if(T){T.mode="break";T.end=fin;T.dur=Math.max(60,Math.round((fin-Date.now())/1000));T.paused=null}
+  else{const [ds,db_]=pomoDur();T={label:"De vuelta al estudio",mat:"",ds,db:db_,mode:"break",dur:Math.max(60,Math.round((fin-Date.now())/1000)),end:fin,paused:null,left:1,sal:0}}
+  saveT();tick();renderPomo();salaPublicar(true)}
+function descansoProponer(min){if(SALA.estado!=="dentro")return;const fin=Date.now()+min*60e3;
+  const a={de:SALA.nick,txt:`☕ ¿Descanso juntas? ${min} min`,t:Date.now(),tipo:"desc",fin,min};
+  const alt=salaT();if(alt)alt.animo(a);else if(fbRef)fbRef.child("animos").push(a).catch(()=>{});
+  SALA.desc={fin,min,de:SALA.nick,mio:true,dentro:true};descansoYa(fin,min);renderSala()}
+function descansoSumarme(){const d=SALA.desc;if(!d||d.fin<=Date.now())return;d.dentro=true;descansoYa(d.fin,d.min);salaAnimo("🍵 Me sumo al descanso");renderSala()}
 let burbT=null;
 function burbuja(txt){
   let b=$("burbuja");
@@ -2595,13 +2610,16 @@ function renderSala(){
   if(ms.some(([u,m])=>u!==SALA.uid&&m.visto&&ahora-m.visto<120000))juntasReg({sesion:true,racha:rj});
   h+=`</div>${rj?`<p class="rjunta">🔥 Racha juntas: <b>${rj} ${rj===1?"día":"días"}</b> estudiando las dos</p>`:ms.length>1?`<p class="small" style="margin:6px 0 0">Cuando las dos estudien el mismo día, empieza su racha juntas 🔥</p>`:""}
   <div class="avsel"><button class="linkbtn" data-avtoggle>${SALA.elegir?"Listo":"Cambiar mi avatar"}</button>${SALA.elegir?`<div class="avgrid">${avKeys().map(k=>`<button data-avpick="${esc(k)}" aria-pressed="${SALA.av===k}" aria-label="Avatar ${esc(k)}"><img src="${esc(STK[k])}" alt=""></button>`).join("")}</div>`:""}</div>
-  <div class="animos">${["¡Vamos! 💪","Ánimo 🌱","Yo sigo acá 👀","Último empujón ✨","☕ ¿Descanso juntas?","🍵 Volvamos en 5"].map(t=>`<button data-animo="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+  <div class="animos">${["¡Vamos! 💪","Ánimo 🌱","Yo sigo acá 👀","Último empujón ✨","🍵 Volvamos en 5"].map(t=>`<button data-animo="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+  const dz=SALA.desc&&SALA.desc.fin>Date.now()?SALA.desc:null;
+  if(dz){const r=Math.max(0,Math.round((dz.fin-Date.now())/1000));h+=`<div class="descj"><b>☕ Descanso juntas</b><span class="descc" id="descClock">${Math.floor(r/60)}:${pad(r%60)}</span>${dz.dentro?`<span class="small">${dz.mio?"Le avisé a tu compa":"Estás en el descanso"}. Vuelven a la vez.</span>`:`<span class="small">${esc(dz.de)} lo propuso</span><button class="pill" data-descsumo="1">Me sumo</button>`}</div>`}
+  else h+=`<div class="descb"><span class="small">☕ Descanso juntas:</span>${[5,10].map(m=>`<button class="pill" data-descj="${m}">${m} min</button>`).join("")}</div>`;
   const juntas=ms.filter(([,m])=>m.estado==="descanso").length;
   if(juntas>1)h+=`<p class="small" style="margin:8px 0 0">Las dos en descanso 🍵</p>`;
   el.innerHTML=h;
   const fs=$("focoSala");
   if(fs)fs.innerHTML=FOCO?`<div class="fsala">${ms.map(([uid,m])=>{const viejo=m.visto&&ahora-m.visto>120000,est=viejo?"off":(m.estado||"libre"),rem=m.fin&&est!=="off"&&est!=="pausa"?Math.max(0,Math.round((m.fin-ahora)/1000)):0;
-    return `<span><img src="${esc(avSrc(m,uid))}" alt=""><b>${esc(m.nick||"")}</b> ${ESTN[est]||est}${rem?" · "+pad(Math.floor(rem/60))+":"+pad(rem%60):""}</span>`}).join("")}</div>${["¡Vamos! 💪","☕ ¿Descanso juntas?"].map(t=>`<button type="button" class="fan" data-animo="${esc(t)}">${esc(t)}</button>`).join("")}`:"";
+    return `<span><img src="${esc(avSrc(m,uid))}" alt=""><b>${esc(m.nick||"")}</b> ${ESTN[est]||est}${rem?" · "+pad(Math.floor(rem/60))+":"+pad(rem%60):""}</span>`}).join("")}</div><button type="button" class="fan" data-animo="¡Vamos! 💪">¡Vamos! 💪</button>${dz?(dz.dentro?"":`<button type="button" class="fan" data-descsumo="1">☕ ${esc(dz.de)} propone descanso · Me sumo</button>`):`<button type="button" class="fan" data-descj="5">☕ Descanso juntas 5 min</button>`}`:"";
 }
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-avtoggle]")){SALA.elegir=!SALA.elegir;renderSala();return}
@@ -2719,6 +2737,7 @@ function tick(){
     return;
   }
   $("tPause").hidden=false;$("tSkip").hidden=false;
+  if(SALA.desc){const r=Math.round((SALA.desc.fin-Date.now())/1000),dc=$("descClock");if(dc&&r>=0)dc.textContent=Math.floor(r/60)+":"+pad(r%60);if(r<=0&&!SALA.desc.fin0){SALA.desc.fin0=1;if(SALA.desc.dentro){burbuja("⏰ ¡Se acabó el descanso! A estudiar juntas 💪")}SALA.desc=null;renderSala()}}
   let rem=T.paused!=null?T.paused:Math.round((T.end-Date.now())/1000);
   if(rem<=0){beep();if(T.mode==="study"){stAdd({pomos:1,min:Math.round(T.dur/60)},T.mat);T.left--;if(T.left<=0&&T.bid){marcarBloque(T.bid);T.bid=""}T.mode="break";T.dur=(T.db||10)*60}else{T.mode="study";T.dur=(T.ds||50)*60}
     if(T.mode==="study"){T.sal=0}
@@ -2746,6 +2765,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-salaentrar]")){salaEntrar($("salaCod").value,$("salaNick").value);return}
   if(e.target.closest("[data-salasalir]")){salaSalir();return}
   const an=e.target.closest("[data-animo]");if(an){salaAnimo(an.dataset.animo);return}
+  const dj=e.target.closest("[data-descj]");if(dj){descansoProponer(Number(dj.dataset.descj));return}
+  if(e.target.closest("[data-descsumo]")){descansoSumarme();return}
   if(e.target.closest("[data-salaoff]")){T=null;saveT();setFoco(false);tick();renderPomo();return}
   const pl=e.target.closest("[data-play]");if(pl){startPomo(pl.dataset.label,Number(pl.dataset.min),pl.dataset.mat);if(T&&BLK[pl.dataset.play]){T.bid=pl.dataset.play;saveT()}return}
   const am=e.target.closest("[data-addm]");if(am){addMateria(am.dataset.addm);return}
