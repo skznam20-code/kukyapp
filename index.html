@@ -726,6 +726,10 @@ body.timing .wrap{padding-bottom:120px}
 .tmlist{display:grid;gap:4px;margin:0 0 12px}.tmrow{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.tmrow:last-child{border-bottom:0}
 .tmrow>i{font-style:normal;font-size:1.3rem;width:28px;text-align:center}.tmrow>span{flex:1;display:flex;align-items:baseline;gap:6px}.tmrow small{color:var(--muted);font-weight:700}.tmrow .pill{margin:0 0 0 4px}.tmno{opacity:.7}
 .tmacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hoyfull{grid-column:1/-1}.recap h3 .nb{margin-left:auto}.recap{background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--ok) 10%,var(--surface)))}
+.mapa{margin:12px 0}.mapah{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.mapag{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:320px}.mapag span{font:700 .7rem var(--body);color:var(--muted);text-align:center}
+.mapag i{aspect-ratio:1;border-radius:6px;background:color-mix(in srgb,var(--line) 55%,transparent)}.mapag i.l1{background:color-mix(in srgb,var(--ok) 30%,var(--surface))}.mapag i.l2{background:color-mix(in srgb,var(--ok) 55%,var(--surface))}.mapag i.l3{background:color-mix(in srgb,var(--ok) 78%,var(--surface))}.mapag i.l4{background:var(--ok)}.mapag i.fut{background:transparent;border:1px dashed var(--line)}.mapag i.hoy{outline:2px solid var(--ink);outline-offset:1px}
 .descb,.descj{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}.descb .pill,.descj .pill{min-height:40px;margin:0}
 .descj{background:color-mix(in srgb,var(--ok) 14%,var(--surface));border:1.5px solid color-mix(in srgb,var(--ok) 40%,var(--line));border-radius:14px;padding:10px 12px}.descc{font:800 1.3rem var(--body)}
 .activo{display:grid;gap:10px;margin:0 0 18px}@media (min-width:760px){.activo{grid-template-columns:1fr 1fr}}
@@ -1554,6 +1558,19 @@ function stAdd(p,mat){const d={pomos:0,min:0,tarj:0,mat:{},...(stats[TODAY]||{})
   stats[TODAY]=d;if(db)db.collection("stats").doc(TODAY).set(d).catch(()=>{});setTimeout(()=>{renderStats();renderKuky();renderRetos();revisarLogros()},50)}
 function semStats(lun){const t={pomos:0,min:0,tarj:0,mat:{},dias:[]};for(let i=0;i<7;i++){const k=addDays(lun,i),d=stats[k]||{};t.pomos+=d.pomos||0;t.min+=d.min||0;t.tarj+=d.tarj||0;for(const m in (d.mat||{}))t.mat[m]=(t.mat[m]||0)+d.mat[m];t.dias.push({k,min:d.min||0,pomos:d.pomos||0,tarj:d.tarj||0})}return t}
 const hTxt=m=>m<60?m+" min":(Math.floor(m/60)+" h"+(m%60?" "+(m%60):""));
+function mapaHTML(){const lun=addDays(mondayOf(TODAY),-28);let h="",tot=0,dd=0;
+  for(let i=0;i<35;i++){const k=addDays(lun,i),m=(stats[k]||{}).min||0,hz=(dias[k]||{}).hechos>0;tot+=m;if(m||hz)dd++;
+    const lv=k>TODAY?"fut":m>=150?"l4":m>=90?"l3":m>=40?"l2":(m||hz)?"l1":"";
+    h+=`<i class="${lv}${k===TODAY?" hoy":""}" title="${esc(longDate(k))}${m?": "+hTxt(m):""}"></i>`}
+  return `<div class="mapa"><div class="mapah"><b>🌱 Tus últimas 5 semanas</b><span class="small">${dd} ${dd===1?"día":"días"} con estudio · ${hTxt(tot)}</span></div><div class="mapag">${["L","M","M","J","V","S","D"].map(x=>`<span>${x}</span>`).join("")}${h}</div><p class="small" style="margin:6px 0 0">Cada cuadrito con color es un día que te diste. Los vacíos también cuentan: descansar es parte del plan.</p></div>`}
+/* resumen amable al empezar la semana, en Hoy */
+function recapHTML(){const lun=mondayOf(TODAY);let visto="";try{visto=localStorage.getItem("recap")||""}catch(_){}
+  if(visto===lun)return"";const A=semStats(addDays(lun,-7));
+  const ap=Object.values(prog).filter(p=>p&&p.aprendido&&p.aprendido>=addDays(lun,-7)&&p.aprendido<lun).length;
+  if(!A.min&&!A.tarj&&!ap)return"";
+  const top=Object.entries(A.mat).sort((a,b)=>b[1]-a[1])[0];
+  return `<div class="hoyc recap"><h3>🌷 Tu semana pasada <button class="nb" data-recapok="1" aria-label="Cerrar">✕</button></h3><div class="stnum"><span><b>${A.pomos}</b>pomodoros</span><span><b>${hTxt(A.min)}</b>de estudio</span>${ap?`<span><b>${ap}</b>${ap===1?"tema estudiado":"temas estudiados"}</span>`:""}<span><b>${A.tarj}</b>tarjetas</span></div>${top?`<p class="small" style="margin:6px 0 0">Lo que más estudiaste: <b>${esc(top[0])}</b>. Esta semana parte de cero, sin deudas ✨</p>`:""}</div>`}
+document.addEventListener("click",e=>{if(e.target.closest("[data-recapok]")){try{localStorage.setItem("recap",mondayOf(TODAY))}catch(_){}renderHoy()}});
 function renderStats(){
   const box=$("statBox");if(!box)return;
   const lun=wkPlan||mondayOf(TODAY),S=semStats(lun),A=semStats(addDays(lun,-7));
@@ -1562,6 +1579,7 @@ function renderStats(){
   box.innerHTML=`<div class="statc"><div class="habh"><div><b>📊 Tu semana en números</b><span class="small">${S.min?(A.min?(dif>=0?`${hTxt(dif)} más que la semana pasada ✨`:`${hTxt(-dif)} menos que la semana pasada. Cada semana es distinta 🌷`):"Tu primera semana contando."):"Empieza a contar cuando terminas un pomodoro o repasas tarjetas."}</span></div></div>
     <div class="stnum"><span><b>${S.pomos}</b>pomodoros</span><span><b>${hTxt(S.min)}</b>de estudio</span><span><b>${S.tarj}</b>tarjetas</span>${mejor&&mejor.min?`<span><b>${DIAS[parse(mejor.k).getDay()].slice(0,3)}</b>tu mejor día</span>`:""}</div>
     <div class="stbars">${S.dias.map(d=>`<div class="stb${d.k===TODAY?" hoy":""}" title="${esc(longDate(d.k))}: ${hTxt(d.min)}, ${d.tarj} tarjetas"><i style="height:${Math.round(d.min/mx*100)}%"></i><span>${DIAS[parse(d.k).getDay()].slice(0,1)}</span></div>`).join("")}</div>
+    ${mapaHTML()}
     ${mats.length?`<div class="stmat">${mats.map(([m,v])=>`<div style="${cvars(m)}"><span>${esc(m)}</span><i><b style="width:${Math.round(v/mm*100)}%"></b></i><em>${hTxt(v)}</em></div>`).join("")}</div>`:""}</div>`;
 }
 /* ---- logros suaves ---- */
@@ -1910,7 +1928,8 @@ function renderHoy(){
   const cdH=`<div class="hoyc"><h3>🗂 Tarjetas</h3><p class="hbig"><b>${due}</b> para hoy${nFail?` · ${nFail} falladas`:""}</p>${due?`<button class="pill" data-ahgo="cards">Repasar</button>`:`<p class="small">¡Al día! ✨</p>`}</div>`;
   const tdH=`<div class="hoyc hoytodo">${todoHTML(TODAY,true)}</div>`;
   const foco=document.activeElement&&grid.contains(document.activeElement)&&document.activeElement.matches("form[data-tdadd] input")?document.activeElement.value:null;
-  grid.innerHTML=planH+clH+evH+cdH+tdH;
+  const rc=recapHTML();
+  grid.innerHTML=(rc?rc.replace('class="hoyc recap"','class="hoyc recap hoyfull"'):"")+planH+clH+evH+cdH+tdH;
   if(foco!==null){const i=grid.querySelector("form[data-tdadd] input");if(i){i.value=foco;i.focus()}}
 }
 document.addEventListener("click",e=>{const g=e.target.closest("[data-hoyir]");if(g)irTab(g.dataset.hoyir)});
@@ -2192,13 +2211,20 @@ document.addEventListener("keydown",e=>{if($("view-cards").hidden||Q||/INPUT|TEX
 /* ---------- progreso, racha, cuenta regresiva y "me atrasé" ---------- */
 const ULTIMO="2026-11-27";
 const ANIMO=["Ya casi, cada día suma.","Lo estás haciendo increíble, sigue así.","Un examen a la vez y llegas.","Falta poquito para tus vacaciones.","Tu yo de diciembre te lo va a agradecer.","Respira: vas por muy buen camino."];
+/* racha sin culpa: cada semana tiene un comodín, un día sin estudiar que no la corta */
+let COMODIN=null;
 function streak(){
-  const salta=d=>findeLibre()&&esFinde(d);
-  let k=TODAY,g=0;
+  const salta=d=>findeLibre()&&esFinde(d),hizo=d=>(dias[d]||{}).hechos>0;
+  let k=TODAY,g=0;COMODIN=null;
   while(salta(k)&&g++<9)k=addDays(k,-1);
-  if(!((dias[k]||{}).hechos>0))k=addDays(k,-1);
-  let n=0;g=0;
-  while(g++<400){while(salta(k))k=addDays(k,-1);if(!((dias[k]||{}).hechos>0))break;n++;k=addDays(k,-1)}
+  if(!hizo(k))k=addDays(k,-1);
+  let n=0;g=0;const usados=new Set();
+  while(g++<400){while(salta(k))k=addDays(k,-1);
+    if(!hizo(k)){const w=mondayOf(k);if(usados.has(w)||!n&&!hizo(addDays(k,-1))&&!salta(addDays(k,-1)))break;
+      /* solo vale si antes hubo estudio: no inventa rachas */
+      let a=addDays(k,-1),h=0;while(salta(a)&&h++<9)a=addDays(a,-1);if(!hizo(a))break;
+      usados.add(w);if(!COMODIN)COMODIN=k;k=addDays(k,-1);continue}
+    n++;k=addDays(k,-1)}
   return n;
 }
 function metaSemana(){
@@ -2248,7 +2274,7 @@ function renderProgress(){
   const up=events.filter(e=>upcoming(e)&&e.tipo!=="trivia").sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const st=streak();
   el.hidden=!up.length&&!st;
-  el.innerHTML=`<div class="ph"><h2 style="font-size:1.1rem">Tu avance</h2><span class="small">Meta de la semana</span>${meta5HTML()}${avisoHTML()}<span class="streak">${st?`<b>${st}</b> ${st===1?"día":"días seguidos"} estudiando`:"Marca un bloque hoy para empezar tu racha"}</span></div>
+  el.innerHTML=`<div class="ph"><h2 style="font-size:1.1rem">Tu avance</h2><span class="small">Meta de la semana</span>${meta5HTML()}${avisoHTML()}<span class="streak">${st?`<b>${st}</b> ${st===1?"día":"días"} de racha${COMODIN&&diff(COMODIN,TODAY)<=7?` · 🛟 usaste tu comodín`:""}`:"Hoy puede empezar tu racha 🌱"}</span></div>
   <div class="pgrid">${up.map(e=>{const ts=topicsOf(e),l=ts.filter(t=>P(e.id,t).aprendido).length,h=ts.filter(t=>P(e.id,t).dificil).length;
     return `<div class="pi" style="${cvars(e.materia)}"><div class="t"><b>${esc(e.materia)}${nivTag(e)}</b><span>${l} de ${ts.length} temas${h?` · ★ ${h}`:""}</span></div><div class="pb"><i style="width:${ts.length?l/ts.length*100:0}%"></i></div></div>`}).join("")}</div>`;
 }
