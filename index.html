@@ -703,6 +703,8 @@ body.timing .wrap{padding-bottom:120px}
 .palsw i{flex:1}
 .setrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}
 .setlbl{font:700 .78rem var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px}
+.ajs>.setlbl:first-child{margin-top:6px}
+@media (min-width:900px){.editCard.aj{width:min(940px,100%)}.aj .temas4{grid-template-columns:repeat(4,1fr)}.ajgrid{columns:2;column-gap:28px}.ajs{break-inside:avoid;padding:2px 0 8px}}
 .editCard ul{margin:6px 0 0;padding-left:1.1em;font-size:.9rem;line-height:1.55}
 .editCard li+li{margin-top:5px}
 
@@ -2132,9 +2134,13 @@ function salaMateria(){
 let fbRef=null,fbMio=null,fbPub=0;
 const salaT=()=>window.__salaT||null;
 
-async function fbCargar(){
-  if(window.firebase&&window.firebase.database)return true;
-  if(!FBCFG)return false;
+let fbProm=null;
+function fbCargar(){
+  if(window.firebase&&window.firebase.database&&window.firebase.apps&&window.firebase.apps.length)return Promise.resolve(true);
+  if(!FBCFG)return Promise.resolve(false);
+  if(!fbProm)fbProm=fbCargarYa().catch(e=>{fbProm=null;throw e});
+  return fbProm}
+async function fbCargarYa(){
   for(const f of ["firebase-app-compat.js","firebase-auth-compat.js","firebase-database-compat.js"]){
     await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://www.gstatic.com/firebasejs/"+FBVER+"/"+f;sc.onload=ok;sc.onerror=()=>no(new Error("sin red"));document.head.appendChild(sc)});
   }
@@ -2193,9 +2199,14 @@ async function nubeConectar(interactivo){
       let u=await fbUsuario();
       if(!u||u.isAnonymous){
         if(!interactivo){NUBE.estado="off";NUBE.msg="";renderNube();return}
-        const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:"select_account"});
-        try{u=(await firebase.auth().signInWithPopup(prov)).user}
-        catch(e){if(String(e&&e.code).includes("popup")){try{localStorage.setItem("nube","1")}catch(_){}await firebase.auth().signInWithRedirect(prov);return}throw e}
+        /* la ventana de Google se abre en el mismo toque (si no, el celular la bloquea) */
+        const pr=nubePopup||firebase.auth().signInWithPopup(nubeProv());nubePopup=null;
+        try{u=(await pr).user}
+        catch(e){const c=String(e&&e.code||"");
+          if(c.includes("operation-not-supported")){try{localStorage.setItem("nube","1")}catch(_){}await firebase.auth().signInWithRedirect(nubeProv());return}
+          const er=new Error(c);er.kmsg=c.includes("popup-blocked")?"El navegador no dejó abrir la ventana de Google. Toca otra vez «Conectar con Google».":
+            (c.includes("popup-closed")||c.includes("cancelled-popup"))?"No terminaste de entrar con Google. Puedes intentarlo otra vez.":
+            c.includes("network")?"Sin internet: inténtalo cuando vuelva.":"No pude entrar con Google ("+c.replace("auth/","")+").";throw er}
       }
       uid=u.uid;email=u.email||"";nubeRef=firebase.database().ref("u/"+uid+"/c");
     }
@@ -2227,7 +2238,7 @@ async function nubeConectar(interactivo){
     NUBE.ult=Date.now();renderNube();
   }catch(e){
     NUBE.estado=nubeQuiere()?"pausa":"off";
-    NUBE.msg=String(e&&e.message)==="offline"?"Sin internet: se sincroniza cuando vuelva.":"No pude conectar. Revisa tu internet y vuelve a intentar.";
+    NUBE.msg=e&&e.kmsg?e.kmsg:String(e&&e.message)==="offline"?"Sin internet: se sincroniza cuando vuelva.":"No pude conectar. Revisa tu internet y vuelve a intentar.";
     renderNube();
   }
 }
@@ -2247,18 +2258,26 @@ function nubeHTML(){
   if(NUBE.estado==="confirmar"){const p=NUBE.pre||{};return `<p class="small" style="margin:0 0 6px">¿Los datos de este aparato son de <b>${esc(p.email||"esta cuenta")}</b>? Se juntarán con lo que esa cuenta ya tenga.</p><div class="setrow"><button class="pill" data-nubesi>Sí, son míos</button><button class="link" data-nubeno>No, cancelar</button></div>`}
   if(NUBE.estado==="otra"){const p=NUBE.pre||{};return `<p class="small" style="margin:0 0 6px">🔒 Este aparato tiene los datos de <b>${esc(p.otra)}</b>, así que no los mezclé con <b>${esc(p.email||"esa cuenta")}</b>. Cada una usa su propio aparato con su propia cuenta.</p><div class="setrow"><button class="pill" data-nubeon>Entrar con otra cuenta</button></div>`}
   if(NUBE.estado==="pausa")return `<p class="small" style="margin:0 0 6px">☁️ ${esc(NUBE.msg||"En pausa.")}${n?` ${n} cambios esperan para subir.`:""}</p><div class="setrow"><button class="pill" data-nubeya>Reintentar</button></div>`;
-  return `<p class="small" style="margin:0 0 6px">Entra con tu cuenta de Google en cada aparato y tendrás lo mismo en el celular, el iPad y el PC.${NUBE.msg?" "+esc(NUBE.msg):""}</p><div class="setrow"><button class="pill" data-nubeon>☁️ Conectar con Google</button></div>`;
+  return `<p class="small" style="margin:0 0 6px">📱 Lo mismo en celular, iPad y PC.${NUBE.msg?" "+esc(NUBE.msg):""}</p><div class="setrow"><button class="pill" data-nubeon>☁️ Conectar con Google</button></div>`;
 }
 let nubeUlt="";function renderNube(){const el=$("nubeBox");if(!el)return;const e=NUBE.estado;if(e!==nubeUlt&&typeof AJ!=="undefined"&&AJ){nubeUlt=e;renderAjustes();renderSnaps&&renderSnaps();return}nubeUlt=e;el.innerHTML=nubeHTML()}
 document.addEventListener("click",e=>{
-  if(e.target.closest("[data-nubeon]")){nubeConectar(true);return}
+  if(e.target.closest("[data-nubeon]")){nubeTocar();return}
   if(e.target.closest("[data-nubeya]")){if(NUBE.estado==="on")nubePush();else nubeConectar(false);return}
   if(e.target.closest("[data-nubeoff]")){nubeDesconectar();return}
-  if(e.target.closest("[data-nubesi]")){NUBE.okJuntar=NUBE.pre&&NUBE.pre.uid;NUBE.estado="off";nubeConectar(true);return}
+  if(e.target.closest("[data-nubesi]")){NUBE.okJuntar=NUBE.pre&&NUBE.pre.uid;NUBE.estado="off";nubeTocar();return}
   if(e.target.closest("[data-nubeno]")){NUBE.pre=null;nubeDesconectar().then(()=>{NUBE.msg="";renderNube()});return}
 });
 addEventListener("online",()=>{if(nubeQuiere())nubeConectar(false)});
 /* espera a que Firebase recuerde quién había entrado en este aparato */
+let nubePopup=null;
+const nubeProv=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});return p};
+/* se llama directo desde el toque: si el SDK ya está cargado, abre la ventana sin esperar nada */
+function nubeTocar(){
+  if(!nubeT()&&window.firebase&&firebase.auth&&firebase.apps&&firebase.apps.length){const cu=firebase.auth().currentUser;
+    if(!cu||cu.isAnonymous){nubePopup=firebase.auth().signInWithPopup(nubeProv());nubePopup.catch(()=>{})}}
+  nubeConectar(true)}
+function nubePrecargar(){if(nubeT()||!FBCFG||!navigator.onLine)return;fbCargar().then(ok=>ok&&fbUsuario()).catch(()=>{})}
 async function fbUsuario(){const a=firebase.auth();if(a.currentUser)return a.currentUser;
   return await new Promise(r=>{const un=a.onAuthStateChanged(u=>{un();r(u)})})}
 async function salaEntrar(cod,nick){
@@ -3299,37 +3318,37 @@ function aplicaEstilo(){
   if(tt==="light"||tt==="dark")r.setAttribute("data-theme",tt);else r.removeAttribute("data-theme");
   try{localStorage.setItem("estilo",JSON.stringify({paleta:p,tema:t,letra:le,contraste:!!ajustes.contraste}))}catch(_){}
 }
-function renderAjustes(){
+function renderAjustes(){nubePrecargar();
   let box=$("ajDlg");
   if(!AJ){if(box)box.remove();return}
   if(!box){box=document.createElement("div");box.id="ajDlg";box.className="editDlg";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Ajustes");document.body.appendChild(box)}
   const pal=String(ajustes.paleta||""),tem=String(ajustes.tema||"auto");
-  box.innerHTML=`<div class="editCard">
+  box.innerHTML=`<div class="editCard aj">
     <h2>Ajustes</h2>
-    <p class="small" style="margin:0">Se guardan en este aparato. Para pasarlos a otro, usa Exportar e Importar.</p>
+    <div class="ajgrid"><section class="ajs">
     <p class="setlbl">🎨 Estilo de color</p>
     <div class="palgrid">${PALETAS.map(p=>`<button class="palb" aria-pressed="${pal===p.name}" data-pal="${esc(p.name)}"><span class="palsw">${p.sw.map(c=>`<i style="background:${esc(c)}"></i>`).join("")}</span><b>${esc(p.label)}</b></button>`).join("")}</div>
     <p class="setlbl">☀️ Día o noche</p>
     <div class="temas4">${TEMAS.map(([k,i,l])=>`<button class="temab" aria-pressed="${tem===k}" data-tema="${k}"><i>${i}</i><span>${l}</span></button>`).join("")}</div>
-    <p class="small" style="margin:2px 0 10px">${tem==="hora"?"De 7:00 a 20:00 clara, de noche oscura. Cambia sola.":tem==="auto"?"Sigue lo que tenga puesto tu celular o computador.":""}</p>
+    ${tem==="hora"?'<p class="small" style="margin:2px 0 6px">☀️ 7:00–20:00 · 🌙 el resto</p>':""}
     <p class="setlbl">🔠 Para leer cómoda</p>
     <div class="setrow"><span class="seg">${[["","Aa","Normal"],["g","Aa","Grande"],["xg","Aa","Muy grande"]].map(([k,a,l],i)=>`<button aria-pressed="${String(ajustes.letra||"")===k}" data-letra="${k}" style="font-size:${[.85,.98,1.1][i]}rem">${l}</button>`).join("")}</span>
     <label class="setting" style="margin:0"><input type="checkbox" data-contraste ${ajustes.contraste?"checked":""}> Más contraste</label></div>
+    </section><section class="ajs">
     <p class="setlbl">📚 Cómo estudias</p>
-    <label class="setting" style="margin-bottom:6px"><input type="checkbox" data-finde ${findeLibre()?"checked":""}> Fines de semana libres</label>
-    <label class="setting" style="margin-bottom:10px"><input type="checkbox" data-habito ${haceHabito()?"checked":""}> Un ratito de repaso los días que no toca nada</label>
-    <div class="setrow"><span class="small" style="font-weight:700">🗂 Tarjetas por día, como máximo</span><span class="seg">${[15,30,50].map(n=>`<button aria-pressed="${topeHoy()===n}" data-tope="${n}">${n}</button>`).join("")}</span></div>
+    <label class="setting" style="margin-bottom:6px"><input type="checkbox" data-finde ${findeLibre()?"checked":""}> Findes libres</label>
+    <label class="setting" style="margin-bottom:10px"><input type="checkbox" data-habito ${haceHabito()?"checked":""}> Repaso corto los días libres</label>
+    <div class="setrow"><span class="small" style="font-weight:700">🗂 Tarjetas al día</span><span class="seg">${[15,30,50].map(n=>`<button aria-pressed="${topeHoy()===n}" data-tope="${n}">${n}</button>`).join("")}</span></div>
     <div class="setrow"><span class="small" style="font-weight:700">📖 Pomodoros por tema</span><span class="seg">${[1,2,3].map(n=>`<button aria-pressed="${porTema()===n}" data-portema="${n}">${n}</button>`).join("")}</span></div>
     <div class="setrow"><span class="small" style="font-weight:700">🍅 Mi pomodoro</span><span class="seg">${Object.entries(POMOS).map(([k,[a,b]])=>`<button aria-pressed="${String(ajustes.pomo||"50")===k}" data-pomodur="${k}">${a}/${b}</button>`).join("")}</span></div>
-    <label class="setting" style="margin-bottom:10px"><input type="checkbox" data-foco ${ajustes.foco!==false?"checked":""}> Al empezar un pomodoro, pantalla completa y sin distracciones</label>
+    <label class="setting" style="margin-bottom:10px"><input type="checkbox" data-foco ${ajustes.foco!==false?"checked":""}> Pomodoro a pantalla completa</label>
+    </section><section class="ajs">
     <p class="setlbl">⏰ Recordatorios</p>
     <div class="setrow"><label class="dormir">🌙 Me duermo a las <input type="time" data-dormir value="${esc(ajustes.dormir||"")}"></label></div>
-    <p class="small" style="margin:-8px 0 10px">Te aviso media hora antes y a la hora, para que descanses.</p>
-    <p class="small" style="margin:0 0 4px"><b>📚 Tu ratito de estudio</b></p>
-    <div class="setrow"><input id="avHora" type="time" value="${esc(ajustes.aviso||"")}" style="width:130px">
+    <div class="setrow"><span class="small" style="font-weight:700">📚 Aviso para estudiar</span><input id="avHora" type="time" value="${esc(ajustes.aviso||"")}" style="width:130px">
       <button class="pill" data-avset>Avisarme a esa hora</button>${ajustes.aviso?'<button class="linkbtn danger" data-avoff>Quitarlo</button>':""}<span class="small" id="avOut"></span></div>
-    <p class="small" style="margin:4px 0 0">Te aviso tu ratito del día si no has marcado nada. Los findes no.</p>
-    <details class="mas ajapp"><summary>📲 Tenerla como app</summary>
+    </section><section class="ajs">
+    <details class="mas ajapp" style="margin-top:6px"><summary>📲 Tenerla como app</summary>
     <ul>
       <li><b>Android:</b> en Chrome, menú de los tres puntos → <b>«Instalar aplicación»</b>. Queda como una app de verdad y abre sin internet.</li>
       <li><b>iPhone y iPad:</b> ábrela en Safari, toca Compartir y elige «Añadir a pantalla de inicio».</li>
@@ -3338,18 +3357,18 @@ function renderAjustes(){
   
     </ul>
     <p class="small" id="instStat" style="margin-top:8px"></p></details>
-    <p class="setlbl">🔒 PIN de entrada</p>
-    <p class="small" style="margin:0 0 6px">${pinGuardado()?"Tienes un PIN puesto. Escribe uno nuevo para cambiarlo, o quítalo.":"Sin PIN, cualquiera que abra la app entra. Ponle uno y te lo pedirá al abrir."}</p>
+    <p class="setlbl">🔒 PIN de entrada ${pinGuardado()?"· puesto ✓":""}</p>
     <div class="setrow"><input id="pinNew" type="password" inputmode="numeric" maxlength="12" placeholder="PIN nuevo" style="font:700 .95rem var(--body);padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:140px">
       <button class="pill" data-pinset>Guardar PIN</button>${pinGuardado()?'<button class="linkbtn danger" data-pinoff>Quitar el PIN</button>':""}<span class="small" id="pinOut"></span></div>
+    </section><section class="ajs">
     <p class="setlbl">☁️ Tus aparatos</p>
     <div id="nubeBox">${nubeHTML()}</div>
     <p class="setlbl">💾 Tus datos</p>
-    <p class="small" style="margin:0 0 6px">${NUBE.estado==="on"?"Además de la nube, puedes guardar una copia en un archivo.":"Se guarda en este aparato. Guarda una copia en un archivo de vez en cuando."}</p>
     <div id="snapBox"></div>
-    <div class="setrow"><button class="pill" data-export>💾 Guardar copia</button><label class="pill" style="margin:0">Importar una copia<input id="impFile" type="file" accept="application/json,.json" hidden></label><span class="small" id="impOut"></span></div>
+    <div class="setrow"><button class="pill" data-export>💾 Guardar copia</button><label class="pill" style="margin:0">📂 Importar<input id="impFile" type="file" accept="application/json,.json" hidden></label><span class="small" id="impOut"></span></div>
     <p class="setlbl">✨ Material nuevo</p>
     <div class="setrow"><button class="pill" data-upd>Buscar material nuevo</button><span class="small" id="updOut"></span></div>
+    </section></div>
     <div class="jacts" style="margin-top:14px"><button class="btn" data-ajclose>Listo</button></div>
   </div>`;
   renderSnaps();
@@ -3532,8 +3551,8 @@ async function snapRestaurar(i){const L=await snapsGet();const x=L[i];if(!x)retu
 let SNAPS=[],snapAsk=null;
 async function renderSnaps(){SNAPS=await snapsGet();const el=$("snapBox");if(!el)return;
   let le="";try{le=localStorage.getItem("lastExport")||""}catch(_){}
-  el.innerHTML=`<p class="small" style="margin:0 0 6px">🛟 Copias automáticas en este aparato (una por semana): ${SNAPS.length?SNAPS.map((x,i)=>`<span class="snap">${esc(shortDate(x.fecha))}${x.antes?" (antes de restaurar)":""} ${snapAsk===i?`<button class="linkbtn danger" data-snapok="${i}">Sí, volver a esta</button> <button class="linkbtn" data-snapno>No</button>`:`<button class="linkbtn" data-snapask="${i}">Restaurar</button>`}</span>`).join(" · "):"la primera se guarda hoy."}</p>
-  <p class="small" style="margin:0 0 6px">${le?`Última copia descargada: ${esc(shortDate(le))}.`:"Todavía no descargas una copia."}${NUBE.estado==="on"?"":" Si cambias o pierdes el celular, solo sirve la copia descargada o la nube."}</p>`}
+  el.innerHTML=`<p class="small" style="margin:0 0 6px">🛟 Copias semanales: ${SNAPS.length?SNAPS.map((x,i)=>`<span class="snap">${esc(shortDate(x.fecha))}${x.antes?" (antes de restaurar)":""} ${snapAsk===i?`<button class="linkbtn danger" data-snapok="${i}">Sí, volver a esta</button> <button class="linkbtn" data-snapno>No</button>`:`<button class="linkbtn" data-snapask="${i}">Restaurar</button>`}</span>`).join(" · "):"hoy se guarda la primera."}</p>
+  <p class="small" style="margin:0 0 6px">💾 ${le?`Última copia en archivo: ${esc(shortDate(le))}`:"Aún sin copia en archivo"}</p>`}
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-snapask]");if(a){snapAsk=Number(a.dataset.snapask);renderSnaps();return}
   if(e.target.closest("[data-snapno]")){snapAsk=null;renderSnaps();return}
