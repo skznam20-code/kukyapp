@@ -1060,10 +1060,14 @@ input[type=checkbox]:checked{animation:kkPop .34s cubic-bezier(.3,1.6,.5,1)}
 .zpl{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;margin:0 0 10px}.zpl>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:0 16px;cursor:pointer;list-style:none}.zpl>summary::-webkit-details-marker{display:none}.zpl>summary::after{content:"▾";color:var(--muted)}.zpl[open]>summary::after{content:"▴"}.zpl>summary b{flex:1}.zin{padding:2px 16px 14px}
 #evDet,#addDet{margin:4px 0 12px}#evPast{margin-top:4px}
 .zg>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between}.zg>summary::-webkit-details-marker{display:none}.zg .gn{font:800 1.3rem var(--display)}.grades{gap:12px}
+.zg:not([open]){padding-bottom:12px}.zg:not([open])>summary{margin:0}.zg[open]>p.small{margin-bottom:14px!important}
 .zayuda p{margin:0 0 10px;font-size:.92rem;line-height:1.5}.zadd{margin-top:8px}.zadd>summary{min-height:44px;display:flex;align-items:center}
 .kracha{grid-column:1/-1;flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.kracha .meta5{margin-left:auto}.kukyc{flex-wrap:wrap}
 #view-prog #kukyBox{margin-top:14px}.dmleg i{margin-left:8px}
 .editCard.aj{max-width:620px}
+.zjunto{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;margin:0 0 10px;overflow:hidden}.zjunto .zpl{border:0;border-radius:0;margin:0;background:none}.zjunto .zpl+.zpl{border-top:1px solid var(--line)}
+.dmleg{flex-wrap:wrap;gap:4px 10px;white-space:nowrap}.zev .mvf{margin-top:0;padding:0;border:0;border-radius:0}
+.nb{min-height:40px}.fcard .icobtn{min-width:44px;min-height:44px}.cleanbar .linkbtn,#fBody .linkbtn{min-height:40px}
 </style>
 
 </head>
@@ -2148,7 +2152,8 @@ const nivTag=e=>{const m=/\bS(\d+)\b/.exec(e.titulo||"");return m?` <span class=
 function renderProgress(){
   const el=$("progBox");
   const up=events.filter(e=>upcoming(e)&&e.tipo!=="trivia").sort((a,b)=>a.fecha.localeCompare(b.fecha));
-  el.hidden=!up.length;
+  /* sin avance todavía no se muestran barras en cero */
+  el.hidden=!up.some(e=>topicsOf(e).some(t=>P(e.id,t).aprendido||P(e.id,t).dificil));
   el.innerHTML=`<div class="ph"><h2 style="font-size:1.1rem">Tu avance</h2></div>
   <div class="pgrid">${up.map(e=>{const ts=topicsOf(e),l=ts.filter(t=>P(e.id,t).aprendido).length,h=ts.filter(t=>P(e.id,t).dificil).length;
     return `<div class="pi" style="${cvars(e.materia)}"><div class="t"><b>${esc(e.materia)}${nivTag(e)}</b><span>${l} de ${ts.length}${h?` · ★ ${h}`:""}</span></div><div class="pb"><i style="width:${ts.length?l/ts.length*100:0}%"></i></div></div>`}).join("")}</div>`;
@@ -2159,10 +2164,10 @@ function renderProgreso(){if(!loaded||VISTA!=="prog")return;
   renderKuky();renderProgress();renderStats();
   const L=logros(),R=retosSemana(mondayOf(TODAY)),flojo=Object.entries(jst.dom||{}).filter(([,v])=>v&&v.tot>=3).sort((a,b)=>(a[1].ok/a[1].tot)-(b[1].ok/b[1].tot)).slice(0,8);
   const pl=(k,t,n,h)=>`<details class="zpl" data-pg="${k}" ${PGOPEN.has(k)?"open":""}><summary><b>${t}</b><span class="small">${n}</span></summary><div class="zin">${h}</div></details>`;
-  $("masProg").innerHTML=pl("retos","🎯 Retos de la semana",`${R.filter(r=>r.v>=r.m).length} de 3`,retosHTML(R))+pl("logros","🏅 Logros",`${L.filter(l=>l.v>=l.m).length} de ${L.length}`,logrosHTML(L))
+  $("masProg").innerHTML=`<div class="zjunto">`+pl("retos","🎯 Retos de la semana",`${R.filter(r=>r.v>=r.m).length} de 3`,retosHTML(R))+pl("logros","🏅 Logros",`${L.filter(l=>l.v>=l.m).length} de ${L.length}`,logrosHTML(L))
     +(cards.length?pl("dom","🗺 Mapa de dominio","",dominioHTML()):"")
     +(flojo.length?pl("flojo","💪 Para reforzar","",`<div class="jdom">${flojo.map(([t,v])=>{const p=Math.round(v.ok/v.tot*100);return `<div class="jdomrow" style="${cvars(t)}"><span>${esc(t)}</span><span class="pc">${p} %</span><div class="b" style="grid-column:1/-1"><i style="width:${p}%"></i></div></div>`}).join("")}</div>`):"")
-    +`<div class="zln"><button class="linkbtn" data-cierre="${mondayOf(TODAY)}">🗓 ${(semanas[mondayOf(TODAY)]||{}).hecho?"Ver el repaso de la semana":"Cerrar la semana"}</button></div>`}
+    +`</div><div class="zln"><button class="linkbtn" data-cierre="${mondayOf(TODAY)}">🗓 ${(semanas[mondayOf(TODAY)]||{}).hecho?"Ver el repaso de la semana":"Cerrar la semana"}</button></div>`}
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("[data-pg]")){d.open?PGOPEN.add(d.dataset.pg):PGOPEN.delete(d.dataset.pg)}},true);
 /* arreglos del plan de hoy: van dentro de «Otra cosa» */
 function arreglosHTML(){if(!loaded)return"";const man=manualHoy();
@@ -3589,10 +3594,14 @@ function kemit(col){
   const snap={docs:Object.keys(m).map(id=>({id,data:()=>m[id]}))};
   for(const cb of (ksubs[col]||[]))try{cb(snap)}catch(_){}
 }
+/* leer, juntar y guardar en una sola transacción: dos ventanas a la vez no se pisan */
+function kguardar(){return new Promise((ok,no)=>{let ch=[];const t=KIDB.transaction("kv","readwrite"),st=t.objectStore("kv"),g=st.get(DKEY);
+  g.onsuccess=()=>{try{ch=kfundir(g.result);st.put(KDATA,DKEY)}catch(e){no(e)}};
+  t.oncomplete=()=>ok(ch);t.onerror=t.onabort=()=>no(t.error)})}
 function kpersist(){
   clearTimeout(kSaveT);
   kSaveT=setTimeout(async()=>{
-    try{if(KIDB){const otra=await idbGet(KIDB,DKEY);const ch=kfundir(otra);await idbPut(KIDB,DKEY,KDATA);for(const c of ch)kemit(c)}}catch(_){}
+    try{if(KIDB){const ch=await kguardar();for(const c of ch)kemit(c)}}catch(_){}
     try{localStorage.setItem("kuky-backup",JSON.stringify(KDATA))}catch(_){}
     try{if(KBC)KBC.postMessage({t:"sync"})}catch(_){}
     kSaveT=null;
@@ -3601,7 +3610,7 @@ function kpersist(){
 /* si la app se cierra justo después de guardar, no perder el último cambio */
 function kflush(){if(!kSaveT)return;clearTimeout(kSaveT);kSaveT=null;
   try{localStorage.setItem("kuky-backup",JSON.stringify(KDATA))}catch(_){}
-  try{if(KIDB)idbPut(KIDB,DKEY,KDATA)}catch(_){}}
+  try{if(KIDB)kguardar().catch(()=>{})}catch(_){}}
 addEventListener("pagehide",kflush);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")kflush()});
 function kwrite(col,id,obj,op){
   const m=KDATA[col]||(KDATA[col]={});const t=kreloj();
@@ -3794,7 +3803,7 @@ renderAll();tick();
   /* sin nube, un recordatorio suave por semana para guardar una copia */
   setTimeout(()=>{if(nubeQuiere())return;let le="",av="";try{le=localStorage.getItem("lastExport")||"";av=localStorage.getItem("copiaAviso")||""}catch(_){}
     if(le&&diff(le,TODAY)<7)return;if(av&&diff(av,TODAY)<7)return;try{localStorage.setItem("copiaAviso",TODAY)}catch(_){}
-    toast("💾 Guarda una copia de tus datos: ⚙ → Guardar copia")},6000);
+    toast("💾 Guarda una copia de tus datos: ⚙ → Aparatos y copias")},6000);
   db.collection("eventos").onSnapshot(snap=>{
     clearTimeout(timer);loaded=true;dbErr="";
     events=snap.docs.map(d=>({id:d.id,...d.data()})).filter(e=>typeof e.fecha==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.fecha));
